@@ -12,6 +12,6 @@ USER app
 ENV LC_ALL=C.UTF-8
 WORKDIR /app
 COPY --from=build /app/target/loyalty-api.jar app.jar
-EXPOSE 8080
-HEALTHCHECK --interval=10s --timeout=3s --start-period=60s CMD wget -qO /dev/null http://127.0.0.1:8080/actuator/health || exit 1
+ENV PORT=8080
+HEALTHCHECK --interval=10s --timeout=3s --start-period=60s CMD wget -qO /dev/null http://127.0.0.1:$PORT/actuator/health || exit 1
 ENTRYPOINT ["java", "-XX:MaxRAMPercentage=75", "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", "-jar", "app.jar"]

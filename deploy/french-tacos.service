@@ -1,0 +1,21 @@
+[Unit]
+Description=French Tacos API
+After=network-online.target postgresql.service
+Wants=network-online.target
+
+[Service]
+User=frenchtacos
+EnvironmentFile=/etc/french-tacos.env
+Environment=LC_ALL=C.UTF-8
+ExecStart=@JAVA@ -Xmx512m -jar /opt/french-tacos/loyalty-api.jar
+# 143 është mbyllja normale e Javës pas SIGTERM.
+SuccessExitStatus=143
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

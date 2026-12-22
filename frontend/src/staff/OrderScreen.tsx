@@ -7,6 +7,7 @@ import { Starburst } from '../components/Brand'
 import { Loading } from '../components/Feedback'
 import { ProgressBars } from '../components/ProgressBars'
 import { dayTime } from '../lib/format'
+import { uuid } from '../lib/uuid'
 import { staffError } from './staffError'
 
 interface Props {
@@ -20,7 +21,7 @@ export function OrderScreen({ card, onCancel, onDone }: Props) {
   const [productId, setProductId] = useState<string | null>(null)
   const [redeeming, setRedeeming] = useState(card.rewardReady)
   // Një identifikues për porosi: riprovimi pas një gabimi rrjeti nuk shton dy vula.
-  const [requestId, setRequestId] = useState(() => crypto.randomUUID())
+  const [requestId, setRequestId] = useState(() => uuid())
   const product = products.data?.find(p => p.id === productId)
 
   const save = useMutation({
@@ -29,7 +30,7 @@ export function OrderScreen({ card, onCancel, onDone }: Props) {
   })
   const choose = (id: string) => {
     setProductId(id)
-    setRequestId(crypto.randomUUID())
+    setRequestId(uuid())
     save.reset()
   }
 
@@ -79,7 +80,7 @@ export function OrderScreen({ card, onCancel, onDone }: Props) {
         {redeeming
           ? <button className="button ghost" onClick={() => {
               setRedeeming(false)
-              setRequestId(crypto.randomUUID())
+              setRequestId(uuid())
               save.reset()
             }}>Jo sot, porosi me pagesë</button>
           : <button className="link center" onClick={onCancel}>Anulo</button>}

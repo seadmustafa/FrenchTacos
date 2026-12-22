@@ -288,6 +288,7 @@ FrenchTacos/
 │   ├── src/i18n/            sq, en, it, es
 │   └── e2e/                 testet Playwright
 ├── .github/workflows/ci.yml
+├── deploy/                  instalimi pa Docker
 └── docker-compose.yml
 ```
 
@@ -410,6 +411,29 @@ docker compose up --build -d
 5. Hyr te `/paneli`, shto produktet dhe stafin, pastaj një arkë, dhe shkruaj kodin e saj te `/stafi` në telefonin e lokalit.
 6. Printo një kod QR që hap adresën tënde publike.
 7. Bëj kopje rezervë të databazës rregullisht, p.sh. `docker compose exec db pg_dump -U frenchtacos frenchtacos > kopja.sql`.
+
+### Pa Docker, direkt në server
+
+Për një server Linux me systemd që ka PostgreSQL, nginx dhe Java 21. Për ndërtimin duhen edhe Maven dhe Node 22.22 ose më i ri.
+
+```bash
+git clone https://github.com/seadmustafa/FrenchTacos.git
+cd FrenchTacos
+sudo ./deploy/install.sh https://karta.example.com pronari@example.com
+```
+
+| Pjesa | Si instalohet |
+|---|---|
+| Databaza | Përdoruesi dhe databaza `frenchtacos` në PostgreSQL-in ekzistues |
+| Backend-i | Shërbimi systemd `french-tacos`, në portën e parë të lirë nga 8081, vetëm te `127.0.0.1` |
+| Frontend-i | Skedarë statikë te `/opt/french-tacos/web`, me nginx në portën e parë të lirë nga 3000 |
+| Konfigurimi | `/etc/french-tacos.env`, me fjalëkalime të rastësishme që i lexon vetëm root |
+
+Për përditësim, bëj `git pull` dhe ekzekutoje skriptin përsëri: portat dhe fjalëkalimet mbeten të njëjta. Për të ndryshuar një portë, ndrysho `PORT` ose `WEB_PORT` te konfigurimi dhe ekzekutoje sërish.
+
+Me adresë `https://`, faqja dëgjon vetëm te `127.0.0.1`, ndaj proxy-ja TLS e serverit duhet të dërgojë te porta e saj. Shto variablat `MAIL_*` nga [`.env.example`](.env.example) te konfigurimi, sepse pa SMTP klientët nuk e marrin kodin.
+
+Log-et: `journalctl -u french-tacos -f`.
 
 ## Kufijtë e njohur dhe hapat e ardhshëm
 
