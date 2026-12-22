@@ -1,0 +1,71 @@
+spring:
+  application:
+    name: french-tacos-loyalty
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:frenchtacos}
+    username: ${DB_USER:frenchtacos}
+    password: ${DB_PASSWORD:frenchtacos}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate.jdbc.time_zone: UTC
+  mail:
+    host: ${MAIL_HOST:localhost}
+    port: ${MAIL_PORT:1025}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail.smtp.auth: ${MAIL_AUTH:false}
+      mail.smtp.starttls.enable: ${MAIL_STARTTLS:false}
+      mail.smtp.connectiontimeout: 5000
+      mail.smtp.timeout: 5000
+      mail.smtp.writetimeout: 5000
+  messages:
+    basename: mail
+    encoding: UTF-8
+    fallback-to-system-locale: false
+  threads:
+    virtual:
+      enabled: true
+
+server:
+  port: ${PORT:8080}
+  # Lexon X-Forwarded-* vetëm nga proxy të rrjetit të brendshëm.
+  forward-headers-strategy: native
+  shutdown: graceful
+
+springdoc:
+  api-docs:
+    enabled: ${API_DOCS_ENABLED:true}
+  swagger-ui:
+    enabled: ${API_DOCS_ENABLED:true}
+    path: /swagger-ui.html
+    tags-sorter: alpha
+    csrf:
+      enabled: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      probes:
+        enabled: true
+  health:
+    # Një ndërprerje e emailit nuk duhet ta nxjerrë arkën jashtë pune.
+    mail:
+      enabled: false
+
+app:
+  zone: Europe/Tirane
+  public-url: ${PUBLIC_URL:http://localhost:3000}
+  secure-cookies: ${SECURE_COOKIES:true}
+  mail-from: ${MAIL_FROM:French Tacos <no-reply@frenchtacos.local>}
+  owner:
+    name: ${OWNER_NAME:Pronari}
+    email: ${OWNER_EMAIL:}
+    password: ${OWNER_PASSWORD:}
