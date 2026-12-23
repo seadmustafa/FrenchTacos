@@ -64,8 +64,9 @@ jobs:
           & "$env:PGBIN\psql.exe" -h localhost -U postgres -v ON_ERROR_STOP=1 -f "$env:RUNNER_TEMP\p.sql"
           if ($LASTEXITCODE) { throw 'psql' }
           # Provon vetë testin: fjalëkalimi i ri hyn në fuqi, i vjetri jo.
-          & "$env:PGBIN\psql.exe" -w -h localhost -U postgres -c 'select 1' 2>&1 | Out-Null
+          & cmd /c "`"$env:PGBIN\psql.exe`" -w -h localhost -U postgres -c `"select 1`" >nul 2>&1"
           if (-not $LASTEXITCODE) { throw 'fjalëkalimi nuk u ndryshua' }
+          $global:LASTEXITCODE = 0
           Invoke-WebRequest https://github.com/axllent/mailpit/releases/latest/download/mailpit-windows-amd64.zip -OutFile "$env:RUNNER_TEMP\m.zip" -UseBasicParsing
           Expand-Archive "$env:RUNNER_TEMP\m.zip" "$env:RUNNER_TEMP\mailpit"
 
@@ -128,7 +129,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release view windows *> $null
+          & cmd /c "gh release view windows >nul 2>&1"
           if ($LASTEXITCODE) {
             gh release create windows --target $env:GITHUB_SHA --title 'French Tacos për Windows' --notes 'Shkarko FrenchTacos-Windows.zip, nxirre dhe hap INSTALO.cmd. Duhet Windows 10 ose 11 dhe PostgreSQL.'
           }
