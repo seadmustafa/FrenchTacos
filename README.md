@@ -36,6 +36,7 @@ Pa aplikacion për të instaluar, pa fjalëkalim për të mbajtur mend.
 
 - [Pse ekziston](#pse-ekziston)
 - [Instalimi në kompjuter](#instalimi-në-kompjuter)
+- [Në Windows, pa Docker](#në-windows-pa-docker)
 - [Çfarë bën](#çfarë-bën)
 - [Rregullat e lojës](#rregullat-e-lojës)
 - [Arkitektura](#arkitektura)
@@ -123,6 +124,23 @@ Shiko log-un e kontejnerit `backend` në Docker Desktop.
 | `Connection refused` | Nis shërbimin `postgresql` te Windows Services dhe kontrollo `DB_PORT` |
 | `no pg_hba.conf entry` | Shto te `pg_hba.conf` rreshtin `host all all <adresa nga mesazhi>/32 scram-sha-256` dhe rinis shërbimin |
 | `permission denied for schema public` | Në pgAdmin, bëje `DB_USER` pronar (Owner) të databazës |
+
+## Në Windows, pa Docker
+
+Për një PC ku Docker Desktop nuk punon. Duhen vetëm Windows 10 ose 11 (64-bit) dhe PostgreSQL; Java vjen brenda paketës.
+
+1. Shkarko [FrenchTacos-Windows.zip](https://github.com/seadmustafa/FrenchTacos/releases/download/windows/FrenchTacos-Windows.zip) dhe nxirre.
+2. Hap `INSTALO.cmd` dhe përgjigju pyetjeve për databazën, pronarin dhe emailin.
+3. Aplikacioni hapet te http://localhost:3000 dhe niset vetë sa herë ndizet kompjuteri.
+
+| Çfarë | Ku |
+|---|---|
+| Log-et e çdo dite, 60 ditët e fundit | `C:\FrenchTacos\logs` |
+| Konfigurimi, vetëm për administratorin | `C:\FrenchTacos\config\application.properties` |
+| Ndalja dhe rinisja | `services.msc`, shërbimi **French Tacos** |
+| Version i ri | Hap `INSTALO.cmd` nga ZIP-i i ri; të dhënat ruhen |
+
+Paketa ndërtohet dhe provohet në një Windows të vërtetë nga [GitHub Actions](.github/workflows/windows.yml) në çdo push: instalimi, rrjedha e plotë, ndezja para PostgreSQL-it dhe log-u i ditës së mëparshme.
 
 ## Çfarë bën
 
@@ -424,7 +442,7 @@ Vite i dërgon thirrjet `/api` te porti 8080. Emri, adresa, telefoni dhe emaili 
 ## Testet
 
 ```bash
-cd backend  && mvn verify          # 31 teste integrimi, me PostgreSQL në Docker
+cd backend  && mvn verify          # 33 teste integrimi, me PostgreSQL në Docker
 cd frontend && npm test            # datat, numrat, përkthimet
 cd frontend && npm run e2e         # kërkon aplikacionin e ndezur me Mailpit, OWNER_EMAIL dhe OWNER_PASSWORD
 ```

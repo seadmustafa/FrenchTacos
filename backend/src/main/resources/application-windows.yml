@@ -1,0 +1,34 @@
+# Instalimi pa Docker në Windows (deploy/windows): një proces i vetëm shërben faqen dhe API-në.
+server:
+  # Vetëm ky kompjuter. Vendos SERVER_ADDRESS=0.0.0.0 te konfigurimi për rrjetin lokal.
+  address: ${SERVER_ADDRESS:127.0.0.1}
+  compression:
+    enabled: true
+    mime-types: text/html,text/css,text/javascript,application/javascript,application/json,image/svg+xml,application/manifest+json
+
+spring:
+  mvc:
+    contentnegotiation:
+      media-types:
+        webmanifest: application/manifest+json
+  web:
+    resources:
+      add-mappings: false
+
+app:
+  web-root: ./web/
+  # PC-ja fiket natën, ndaj pastrimi provohet çdo orë kur është e ndezur.
+  cleanup-cron: "0 0 * * * *"
+
+logging:
+  file:
+    name: logs/french-tacos.log
+  threshold:
+    console: "off"
+  logback:
+    rollingpolicy:
+      file-name-pattern: logs/french-tacos.%d{yyyy-MM-dd}.%i.log
+      max-file-size: 20MB
+      max-history: 60
+      total-size-cap: 1GB
+      clean-history-on-start: true

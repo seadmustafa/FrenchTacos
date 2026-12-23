@@ -1,0 +1,15 @@
+<service>
+  <id>FrenchTacos</id>
+  <name>French Tacos</name>
+  <description>Karta e besnikërisë French Tacos</description>
+  <executable>%BASE%\jre\bin\java.exe</executable>
+  <arguments>-Xmx384m -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8 -Dstderr.encoding=UTF-8 -jar loyalty-api.jar --spring.profiles.active=windows</arguments>
+  <workingdirectory>%BASE%</workingdirectory>
+  <logpath>%BASE%\logs</logpath>
+  <!-- Vetëm gabimet para se aplikacioni të hapë log-un e vet; historiku ditor është te french-tacos.*.log -->
+  <log mode="reset" />
+  <!-- Edhe kur PostgreSQL niset pas nesh -->
+  <onfailure action="restart" delay="10 sec" />
+  <resetfailure>1 hour</resetfailure>
+  <stoptimeout>20 sec</stoptimeout>
+</service>

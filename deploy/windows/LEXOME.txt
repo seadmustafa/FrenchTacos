@@ -1,0 +1,26 @@
+FRENCH TACOS NË WINDOWS
+
+INSTALIMI
+1. Hap INSTALO.cmd. Nëse Windows paralajmëron: "More info", pastaj "Run anyway".
+2. Përgjigju pyetjeve. Fjalëkalimet nuk shfaqen gjatë shkrimit.
+3. Në fund hapet http://localhost:3000
+
+Aplikacioni niset vetë sa herë ndizet kompjuteri. Nuk duhet hapur asgjë.
+
+LOG-ET
+Dosja C:\FrenchTacos\logs (ose ikona "French Tacos - Log-et" në desktop)
+  french-tacos.log                 dita e sotme
+  french-tacos.2026-12-23.0.log    një ditë e mëparshme
+Ruhen 60 ditët e fundit.
+
+NDALJA DHE RINISJA
+Windows + R, shkruaj services.msc, gjej "French Tacos".
+
+KONFIGURIMI
+C:\FrenchTacos\config\application.properties (hape si administrator, pastaj rinis shërbimin)
+
+VERSION I RI
+Shkarko ZIP-in e ri dhe hap përsëri INSTALO.cmd. Vlerat dhe të dhënat ruhen.
+
+ÇINSTALIMI
+HIQE.cmd si administrator. Databaza nuk preket.

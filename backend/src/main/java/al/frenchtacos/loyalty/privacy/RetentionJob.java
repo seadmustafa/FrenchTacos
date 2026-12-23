@@ -35,7 +35,7 @@ public class RetentionJob {
     private final AppProperties properties;
     private final Clock clock;
 
-    @Scheduled(cron = "0 0 3 * * *", zone = "${app.zone}")
+    @Scheduled(cron = "${app.cleanup-cron}", zone = "${app.zone}")
     @Transactional
     public void run() {
         Instant now = clock.instant();
