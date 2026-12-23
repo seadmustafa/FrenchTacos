@@ -48,7 +48,7 @@ footer .kryesor { flex: 1; }
 .shenja .nr { position: absolute; top: -15px; right: -15px; box-shadow: 0 0 0 2px #fff; }
 /* Te dritarja e zezë korniza do ta mbulonte tekstin, ndaj numri vihet pas rreshtit. */
 .rresht { box-shadow: none; }
-.rresht .nr { top: calc(50% - 13px); right: -36px; width: 26px; height: 26px; background: var(--orange); color: #fff; }
+.rresht .nr { top: calc(50% - 9px); right: -26px; width: 18px; height: 18px; font-size: 12px; background: var(--orange); color: #fff; }
 
 dialog { margin: auto; border: 0; padding: 0; background: none; max-width: none; max-height: none; overflow: visible; }
 dialog::backdrop { background: #2a1710d9; }
@@ -82,10 +82,10 @@ dialog .foto { width: min(92vw, 90vh * var(--r)); aspect-ratio: var(--r); }
   html, body { display: block; height: auto; background: #fff; print-color-adjust: exact; }
   aside, #hapi, #gjithe header button { display: none !important; }
   #gjithe { height: auto; overflow: visible; padding: 0; }
-  .rreshtat { grid-template-columns: 1fr 1fr; gap: 16px 20px; }
-  .rreshtat article { grid-template-columns: 110px 1fr; gap: 12px; }
-  .rreshtat .foto { width: 110px; }
-  .rreshtat .telefon { width: 84px; box-shadow: 0 0 0 1px #2a171066; }
+  .rreshtat { grid-template-columns: 1fr 1fr; gap: 26px 20px; }
+  .rreshtat article { grid-template-columns: 150px 1fr; gap: 14px; }
+  .rreshtat .foto { width: 150px; }
+  .rreshtat .telefon { width: 122px; box-shadow: 0 0 0 1px #2a171066; }
   .rreshtat li { font-size: 12.5px; }
   #gjithe header { display: none; }
   #lista h2 { break-after: avoid; margin-top: 0; }
