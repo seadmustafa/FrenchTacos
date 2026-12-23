@@ -1,0 +1,45 @@
+name: Udhëzuesi
+
+on:
+  push:
+    branches: [udhezuesi]
+  workflow_dispatch:
+
+concurrency:
+  group: udhezuesi
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  foto:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: powershell
+    steps:
+      - uses: actions/checkout@v5
+      - name: PostgreSQL me fjalëkalim prove
+        run: |
+          $pg = Get-Service postgresql*
+          Set-Service $pg.Name -StartupType Automatic
+          Start-Service $pg.Name
+          $env:PGPASSWORD = 'root'
+          & "$env:PGBIN\psql.exe" -h localhost -U postgres -v ON_ERROR_STOP=1 -c "alter user postgres password 'ProveProve2026'"
+          if ($LASTEXITCODE) { throw 'psql' }
+      - name: Instalimi dhe fotot
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download windows --pattern FrenchTacos-Windows.zip --dir $env:RUNNER_TEMP
+          Set-DisplayResolution -Width 1920 -Height 1080 -Force -ErrorAction Continue
+          $text = [IO.File]::ReadAllText("$pwd\udhezuesi\tools\foto-instalimi.ps1", [Text.Encoding]::UTF8)
+          [IO.File]::WriteAllText("$env:RUNNER_TEMP\foto.ps1", $text, (New-Object Text.UTF8Encoding $true))
+          & "$env:RUNNER_TEMP\foto.ps1" -Zip "$env:RUNNER_TEMP\FrenchTacos-Windows.zip" -Out "$pwd\foto"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: foto
+          path: foto
