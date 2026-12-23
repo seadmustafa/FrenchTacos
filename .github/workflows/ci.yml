@@ -54,7 +54,9 @@ jobs:
         options: --health-cmd pg_isready --health-interval 5s --health-retries 12
     env:
       DB_PASSWORD: ci-only
-      SPRING_PROFILES_ACTIVE: demo
+      OWNER_EMAIL: pronari@example.com
+      OWNER_PASSWORD: ci-only-password
+      MAIL_HOST: mailpit
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5

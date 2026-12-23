@@ -42,7 +42,8 @@ default DB_NAME frenchtacos
 default DB_USER frenchtacos
 default DB_PASSWORD "$(openssl rand -hex 24)"
 default OWNER_NAME Pronari
-default OWNER_EMAIL "${2:-pronari@example.com}"
+default OWNER_EMAIL "${2:-}"
+[ -n "$(get OWNER_EMAIL)" ] || fail "jep emailin e pronarit si vlerë të dytë"
 default OWNER_PASSWORD "$(openssl rand -hex 10)"
 default PORT "$(free_port 8081)"
 default WEB_PORT "$(free_port 3000 "$(get PORT)")"

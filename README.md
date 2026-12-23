@@ -94,6 +94,8 @@ notepad .env
 docker compose up --build -d
 ```
 
+Në vend të `git clone` mund të shkarkosh ZIP-in e branch-it `frenchtacos`. Hape dhe ekzekuto tre rreshtat e fundit brenda dosjes ku ndodhet `docker-compose.yml`.
+
 Te `.env` plotëso `DB_PASSWORD`, `OWNER_EMAIL`, `OWNER_PASSWORD` dhe tre rreshtat `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM`, dhe kontrollo `DB_NAME` e `DB_USER`. Tabelat krijohen vetë në nisjen e parë. Ndërtimi i parë zgjat disa minuta.
 
 ### Çdo ditë
@@ -121,9 +123,6 @@ Shiko log-un e kontejnerit `backend` në Docker Desktop.
 | `Connection refused` | Nis shërbimin `postgresql` te Windows Services dhe kontrollo `DB_PORT` |
 | `no pg_hba.conf entry` | Shto te `pg_hba.conf` rreshtin `host all all <adresa nga mesazhi>/32 scram-sha-256` dhe rinis shërbimin |
 | `permission denied for schema public` | Në pgAdmin, bëje `DB_USER` pronar (Owner) të databazës |
-
-> [!NOTE]
-> Për ta provuar me 140 klientë të shpikur, përdor një databazë tjetër bosh, `SPRING_PROFILES_ACTIVE=demo` dhe `OWNER_EMAIL` bosh. Hyrjet: `besnik@example.com` / `frenchtacos-demo` te paneli, kodi `ARKADEMO` dhe Klea me PIN `2222` te arka. Mos e përdor kurrë mbi të dhënat e tua të vërteta.
 
 ## Çfarë bën
 
@@ -319,8 +318,7 @@ FrenchTacos/
 │   ├── src/main/java/…/loyalty/
 │   │   ├── customer/  staff/  owner/  visit/
 │   │   ├── privacy/   session/  mail/
-│   │   ├── common/    config/
-│   │   └── demo/            të dhëna prove, vetëm me profilin "demo"
+│   │   └── common/    config/
 │   └── src/main/resources/db/migration/
 ├── frontend/                React SPA
 │   ├── src/customer/  src/staff/  src/owner/
@@ -406,13 +404,14 @@ Të duhen Java 21, Maven 3.9, Node 22.22 ose më i ri, dhe Docker.
 ```bash
 # 1. Databaza dhe serveri i emailit
 docker run -d --name ft-db -p 5432:5432 \
-  -e POSTGRES_USER=frenchtacos -e POSTGRES_PASSWORD=frenchtacos -e POSTGRES_DB=frenchtacos \
+  -e POSTGRES_USER=frenchtacos -e POSTGRES_PASSWORD=vetem-lokale -e POSTGRES_DB=frenchtacos \
   postgres:18-alpine
 docker run -d --name ft-mail -p 1025:1025 -p 8025:8025 axllent/mailpit
 
 # 2. API-ja te http://localhost:8080
 cd backend
-SPRING_PROFILES_ACTIVE=demo SECURE_COOKIES=false mvn spring-boot:run
+DB_PASSWORD=vetem-lokale SECURE_COOKIES=false \
+  OWNER_EMAIL=<emaili-yt> OWNER_PASSWORD=<të paktën 12 shenja> mvn spring-boot:run
 
 # 3. Frontend-i te http://localhost:5173, në një terminal tjetër
 cd frontend
@@ -425,9 +424,9 @@ Vite i dërgon thirrjet `/api` te porti 8080. Emri, adresa, telefoni dhe emaili 
 ## Testet
 
 ```bash
-cd backend  && mvn verify          # 30 teste integrimi, me PostgreSQL në Docker
+cd backend  && mvn verify          # 31 teste integrimi, me PostgreSQL në Docker
 cd frontend && npm test            # datat, numrat, përkthimet
-cd frontend && npm run e2e         # kërkon aplikacionin e ndezur me demo
+cd frontend && npm run e2e         # kërkon aplikacionin e ndezur me Mailpit, OWNER_EMAIL dhe OWNER_PASSWORD
 ```
 
 Testi kryesor Playwright e përshkon historinë e plotë: regjistrim, kod nga emaili i vërtetë, çiftim i arkës, **skanim i kodit QR përmes një kamere të simuluar**, nëntë vula, një anulim, porosia falas, dhe në fund fshirja e llogarisë.
@@ -443,8 +442,8 @@ cp .env.example .env      # plotëso çdo vlerë
 docker compose up --build -d
 ```
 
-1. Lëre `SPRING_PROFILES_ACTIVE` bosh, dhe vendos `SECURE_COOKIES=true` e `API_DOCS_ENABLED=false`. Të dhënat demo kanë fjalëkalime publike.
-2. Vendos `OWNER_EMAIL` dhe `OWNER_PASSWORD` (të paktën 12 shenja). Pronari krijohet në nisjen e parë.
+1. Vendos `SECURE_COOKIES=true` dhe `API_DOCS_ENABLED=false`.
+2. Vendos `OWNER_EMAIL` dhe `OWNER_PASSWORD` (të paktën 12 shenja). Pronari krijohet në nisjen e parë; ndryshimet e mëvonshme te `.env` nuk e ndryshojnë.
 3. Vendos një proxy me HTTPS përpara portit 3000. **Pa HTTPS, telefoni nuk e hap kamerën** dhe cookie-t e sigurta nuk punojnë.
 4. Lidh një server SMTP të vërtetë me variablat `MAIL_*`.
 5. Hyr te `/paneli`, shto produktet dhe stafin, pastaj një arkë, dhe shkruaj kodin e saj te `/stafi` në telefonin e lokalit.
@@ -458,7 +457,7 @@ Për një server Linux me systemd që ka PostgreSQL, nginx dhe Java 21. Për nd�
 ```bash
 git clone https://github.com/seadmustafa/FrenchTacos.git
 cd FrenchTacos
-sudo ./deploy/install.sh https://karta.example.com pronari@example.com
+sudo ./deploy/install.sh https://karta.example.com <emaili-i-pronarit>
 ```
 
 | Pjesa | Si instalohet |

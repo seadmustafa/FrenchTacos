@@ -2,6 +2,7 @@ import { chromium, expect, test, type APIRequestContext, type Page } from '@play
 import { writeCameraVideo } from './camera'
 
 const MAILPIT = process.env.MAILPIT_URL ?? 'http://localhost:8025'
+const OWNER = { email: process.env.OWNER_EMAIL ?? '', password: process.env.OWNER_PASSWORD ?? '' }
 const phone = { viewport: { width: 390, height: 844 }, locale: 'sq-AL' }
 
 /** SHOTS=dosja ruan pamjet që përdor README. */
@@ -21,14 +22,42 @@ async function codeFor(request: APIRequestContext, email: string): Promise<strin
   return code
 }
 
+async function post(request: APIRequestContext, path: string, data: object) {
+  const csrf = (await request.storageState()).cookies.find(c => c.name === 'XSRF-TOKEN')?.value ?? ''
+  return request.post(path, { data, headers: { 'X-XSRF-TOKEN': csrf } })
+}
+
+/** Përgatit vetë produktet, punonjësen dhe klienten; një përsëritje i gjen gati (409). */
+test.beforeAll(async ({ playwright, baseURL }) => {
+  const request = await playwright.request.newContext({ baseURL })
+  await request.get('/api/owner/me')
+  expect((await post(request, '/api/owner/login', OWNER)).status(), 'OWNER_EMAIL dhe OWNER_PASSWORD').toBe(204)
+  await request.get('/api/owner/me')
+  for (const [path, data] of [
+    ['/api/owner/products', { name: 'Tacos pule', active: true, sortOrder: 10 }],
+    ['/api/owner/products', { name: 'Tacos mix', active: true, sortOrder: 20 }],
+    ['/api/owner/staff', { name: 'Klea', active: true, pin: '2222' }],
+  ] as const) {
+    expect([200, 201, 409]).toContain((await post(request, path, data)).status())
+  }
+  const email = `elira${Date.now()}@example.com`
+  const sent = await post(request, '/api/auth/register', {
+    name: 'Elira', email, ageConfirmed: true, termsAccepted: true, marketingOptIn: false, language: 'SQ',
+  })
+  expect(sent.ok()).toBe(true)
+  const { challengeId } = await sent.json()
+  expect((await post(request, '/api/auth/verify', { challengeId, code: await codeFor(request, email) })).ok()).toBe(true)
+  await request.dispose()
+})
+
 test('paneli i pronarit tregon numrat dhe fsheh emailet', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 980 })
   await page.goto('/paneli')
-  await page.getByLabel('Email').fill('besnik@example.com')
+  await page.getByLabel('Email').fill(OWNER.email)
   await page.getByLabel('Fjalëkalimi').fill('gabim')
   await page.getByRole('button', { name: 'Hyr' }).click()
   await expect(page.getByRole('alert')).toHaveText('Emaili ose fjalëkalimi nuk është i saktë.')
-  await page.getByLabel('Fjalëkalimi').fill('frenchtacos-demo')
+  await page.getByLabel('Fjalëkalimi').fill(OWNER.password)
   await page.getByRole('button', { name: 'Hyr' }).click()
 
   await expect(page.getByRole('heading', { name: 'Përmbledhje' })).toBeVisible()
@@ -82,8 +111,8 @@ test('nga regjistrimi te porosia falas', async ({ browser, request, baseURL }, t
   // Pronari i jep arkës një kod çiftimi
   const owner = await (await browser.newContext({ viewport: { width: 1280, height: 980 }, baseURL, locale: 'sq-AL' })).newPage()
   await owner.goto('/paneli')
-  await owner.getByLabel('Email').fill('besnik@example.com')
-  await owner.getByLabel('Fjalëkalimi').fill('frenchtacos-demo')
+  await owner.getByLabel('Email').fill(OWNER.email)
+  await owner.getByLabel('Fjalëkalimi').fill(OWNER.password)
   await owner.getByRole('button', { name: 'Hyr' }).click()
   await owner.getByRole('link', { name: 'Stafi' }).click()
   await owner.getByRole('button', { name: 'Shto arkë' }).click()
