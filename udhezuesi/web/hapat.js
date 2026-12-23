@@ -4,12 +4,12 @@ const TELEFONAT = 'Telefonat lidhen vetëm kur aplikacioni ka një adresë HTTPS
 const KAPITUJT = [
   { id: 'instalimi', emri: 'Instalimi', kush: 'Një herë', hapat: [
     { titulli: 'Hap instaluesin', foto: 'i-dosja',
-      veprimet: ['Klik i djathtë mbi ZIP, pastaj Extract All.', 'Hap INSTALO.cmd me dy klikime.'],
+      veprimet: ['Klik i djathtë mbi ZIP, pastaj Extract All.', 'Hap INSTALO me dy klikime.'],
       shenim: 'Duhet PostgreSQL në PC. Nëse Windows paralajmëron: More info, pastaj Run anyway.',
       butoni: ['Shkarko ZIP-in', 'zip'], shenjatNga: 2 },
     { titulli: 'Lidh databazën', foto: 'i-databaza',
       veprimet: ['Shtyp Enter për portën dhe përdoruesin.', 'Shkruaj fjalëkalimin e PostgreSQL.', 'Zgjidh databazën. Nëse mungon, krijohet vetë.'],
-      shenim: 'Fjalëkalimi nuk shfaqet gjatë shkrimit.' },
+      shenim: 'Në vend të fjalëkalimit shfaqen yje.' },
     { titulli: 'Krijo hyrjen tënde', foto: 'i-pronari',
       veprimet: ['Shkruaj emrin dhe emailin.', 'Zgjidh një fjalëkalim me të paktën 12 shenja.'],
       shenim: 'Me këto hyn te paneli i pronarit.' },
@@ -86,10 +86,10 @@ const KAPITUJT = [
       veprimet: ['Shiko së pari te spam-i.', 'Hap INSTALO përsëri dhe përgjigju jo te vlerat e mëparshme.', 'Shkruaj një app-specific password të ri.'],
       shenjat: false },
     { titulli: 'Gjej log-et', foto: 'n-loget',
-      veprimet: ['Skedari french-tacos.log është dita e sotme.'],
+      veprimet: ['Skedari french-tacos është dita e sotme.'],
       shenim: 'Ditët e tjera kanë datën në emër. Ruhen 60 ditë.', butoni: ['Hap log-et', 'loget'] },
     { titulli: 'Kalo në version të ri', foto: 'i-dosja', 
-      veprimet: ['Shkarko ZIP-in e ri dhe nxirre.', 'Hap INSTALO.cmd dhe përgjigju po.'],
-      shenim: 'Të dhënat ruhen. Për çinstalim: HIQE.cmd si administrator.', butoni: ['Shkarko ZIP-in', 'zip'], shenjatNga: 2 },
+      veprimet: ['Shkarko ZIP-in e ri dhe nxirre.', 'Hap INSTALO dhe përgjigju po.'],
+      shenim: 'Të dhënat ruhen. Për çinstalim: HIQE si administrator.', butoni: ['Shkarko ZIP-in', 'zip'], shenjatNga: 2 },
   ] },
 ]

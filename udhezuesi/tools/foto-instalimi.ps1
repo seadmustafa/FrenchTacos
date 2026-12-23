@@ -12,6 +12,8 @@ public static class Win {
   [DllImport("user32.dll")] public static extern bool MoveWindow(IntPtr h, int x, int y, int w, int t, bool r);
   [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern IntPtr FindWindow(string c, string t);
   [DllImport("user32.dll")] public static extern void keybd_event(byte k, byte s, uint f, UIntPtr e);
+  [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);
+  [DllImport("user32.dll")] public static extern void mouse_event(uint f, uint x, uint y, uint d, UIntPtr e);
   [DllImport("dwmapi.dll")] public static extern int DwmGetWindowAttribute(IntPtr h, int a, out R r, int s);
 }
 '@
@@ -100,6 +102,7 @@ Start-Process mmc.exe 'services.msc'
 $mmc = Window 'MMCMainFrame'
 Start-Sleep 4
 [Win]::MoveWindow($mmc, 60, 60, 1000, 520, $true) | Out-Null
-[Windows.Forms.SendKeys]::SendWait('{TAB}'); Start-Sleep 1
+[Win]::SetCursorPos(480, 206) | Out-Null
+[Win]::mouse_event(2, 0, 0, 0, [UIntPtr]::Zero); [Win]::mouse_event(4, 0, 0, 0, [UIntPtr]::Zero); Start-Sleep 1
 [Windows.Forms.SendKeys]::SendWait('French T'); Start-Sleep 2
 Shot $mmc 'n-sherbimi' -NoFocus
