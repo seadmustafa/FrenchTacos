@@ -126,9 +126,17 @@ jobs:
           if (-not (Test-Path "C:\FrenchTacos\logs\french-tacos.$($yesterday.ToString('yyyy-MM-dd')).0.log")) { throw 'log-u i djeshëm mungon' }
 
       - name: Përditësimi dhe çinstalimi
+        env:
+          FT_CHANGE_MAIL: po
+          FT_MAIL_PORT: '2525'
         run: |
+          $config = 'C:\FrenchTacos\config\application.properties'
+          $before = @(Get-Content $config) -notmatch '^MAIL_'
           & powershell -NoProfile -ExecutionPolicy Bypass -File "$env:RUNNER_TEMP\zip\FrenchTacos-Windows\skedaret\install.ps1"
           if ($LASTEXITCODE) { throw 'përditësimi' }
+          $after = @(Get-Content $config)
+          if ($after -notcontains 'MAIL_PORT=2525' -or @($after -match '^MAIL_PORT=').Count -ne 1) { throw 'emaili nuk u ndryshua' }
+          if (Compare-Object $before ($after -notmatch '^MAIL_')) { throw 'vlerat e tjera ndryshuan' }
           & cmd /c "`"$env:RUNNER_TEMP\zip\FrenchTacos-Windows\HIQE.cmd`" < nul"
           if (Get-Service FrenchTacos -ErrorAction SilentlyContinue) { throw 'shërbimi mbeti' }
           if (-not (Test-Path C:\FrenchTacos\logs)) { throw 'log-et u fshinë' }

@@ -12,7 +12,12 @@ function Ask($key, $text, $default = '', [switch]$Secret) {
     $preset = [Environment]::GetEnvironmentVariable("FT_$key")
     if ($preset) { return $preset }
     if ($Secret) {
-        return (New-Object Net.NetworkCredential('', (Read-Host $text -AsSecureString))).Password
+        $typed = (New-Object Net.NetworkCredential('', (Read-Host $text -AsSecureString))).Password
+        # Në këtë dritare Ctrl+V nuk ngjit: shkruan shenjën 0x16. E zëvendësojmë me tekstin e kopjuar.
+        if ($typed.Contains("$([char]0x16)")) { $typed = $typed.Replace("$([char]0x16)", "$(Get-Clipboard -Raw)") }
+        $typed = ($typed -replace '[\p{Cc}\p{Cf}]').Trim()
+        if ($typed) { Write-Host "  U lexuan $($typed.Length) shenja." }
+        return $typed
     }
     $hint = if ($default) { " [$default]" } else { '' }
     $answer = (Read-Host "$text$hint").Trim()
@@ -30,6 +35,51 @@ function Psql($database, $sql) {
     $ErrorActionPreference = 'Continue'
     $out = & $psql -w -h localhost -p $values.DB_PORT -U $values.DB_USER -d $database -XqAtc $sql 2>&1
     [pscustomobject]@{ Ok = $LASTEXITCODE -eq 0; Lines = @($out | ForEach-Object { "$_" }) }
+}
+
+function Read-Mail($suggested) {
+    Write-Host "`n3. Emaili që dërgon kodet" -ForegroundColor Yellow
+    $values.MAIL_HOST = Ask 'MAIL_HOST' 'Serveri SMTP' 'smtp.mail.me.com'
+    $values.MAIL_PORT = Ask 'MAIL_PORT' 'Porta' '587'
+    $local = $values.MAIL_HOST -eq 'localhost'
+    $values.MAIL_AUTH = "$(-not $local)".ToLower()
+    $values.MAIL_STARTTLS = $values.MAIL_AUTH
+    if ($local) {
+        $values.MAIL_FROM = 'French Tacos <no-reply@frenchtacos.local>'
+        return
+    }
+    $icloud = $values.MAIL_HOST -eq 'smtp.mail.me.com'
+    if ($icloud) {
+        Write-Host 'Duhet një app-specific password nga https://account.apple.com, jo fjalëkalimi i Apple ID.'
+        Write-Host 'Ka formën xxxx-xxxx-xxxx-xxxx, 19 shenja. Ngjite me klik të djathtë.'
+    }
+    while ($true) {
+        $values.MAIL_USERNAME = Ask 'MAIL_USERNAME' 'Adresa' $suggested
+        $suggested = $values.MAIL_USERNAME
+        $values.MAIL_PASSWORD = Ask 'MAIL_PASSWORD' 'App-specific password (Enter për ta lënë për më vonë)' -Secret
+        $values.MAIL_FROM = "French Tacos <$($values.MAIL_USERNAME)>"
+        if (-not $values.MAIL_PASSWORD) {
+            Write-Host 'Pa këtë, klientët nuk e marrin kodin. Hap INSTALO përsëri për ta shtuar.' -ForegroundColor Red
+            return
+        }
+        if ($icloud -and $values.MAIL_PASSWORD -notmatch '^[a-z]{4}(-[a-z]{4}){3}$') {
+            Write-Host 'Kujdes: nuk ka formën e një app-specific password. Ndoshta nuk u ngjit i plotë.' -ForegroundColor Yellow
+        }
+        Write-Host 'Po dërgoj një email prove...'
+        try {
+            $smtp = New-Object Net.Mail.SmtpClient($values.MAIL_HOST, [int]$values.MAIL_PORT)
+            $smtp.EnableSsl = $true
+            $smtp.Timeout = 20000
+            $smtp.Credentials = New-Object Net.NetworkCredential($values.MAIL_USERNAME, $values.MAIL_PASSWORD)
+            $smtp.Send($values.MAIL_USERNAME, $values.MAIL_USERNAME, 'French Tacos: prova e emailit', 'Dërgimi i kodeve punon.')
+            Write-Host "Emaili i provës u dërgua te $($values.MAIL_USERNAME)." -ForegroundColor Green
+            return
+        } catch {
+            Write-Host "Emaili i provës nuk u dërgua: $($_.Exception.GetBaseException().Message)" -ForegroundColor Red
+            if ($env:FT_MAIL_PASSWORD) { Fail 'emaili i provës nuk u dërgua.' }
+            Write-Host 'Provoje përsëri, ose shtyp Enter te fjalëkalimi për ta lënë për më vonë.'
+        }
+    }
 }
 
 function Port-Busy($port) { [bool](Get-NetTCPConnection -State Listen -LocalPort $port -ErrorAction SilentlyContinue) }
@@ -88,38 +138,12 @@ if (-not $keep) {
         } else { break }
     }
 
-    Write-Host "`n3. Emaili që dërgon kodet" -ForegroundColor Yellow
-    $values.MAIL_HOST = Ask 'MAIL_HOST' 'Serveri SMTP' 'smtp.mail.me.com'
-    $values.MAIL_PORT = Ask 'MAIL_PORT' 'Porta' '587'
-    $local = $values.MAIL_HOST -eq 'localhost'
-    $values.MAIL_AUTH = "$(-not $local)".ToLower()
-    $values.MAIL_STARTTLS = $values.MAIL_AUTH
-    if ($local) {
-        $values.MAIL_FROM = 'French Tacos <no-reply@frenchtacos.local>'
-    } else {
-        Write-Host 'Për iCloud duhet një app-specific password nga https://account.apple.com, jo fjalëkalimi i Apple ID.'
-        while ($true) {
-            $values.MAIL_USERNAME = Ask 'MAIL_USERNAME' 'Adresa' $values.OWNER_EMAIL
-            $values.MAIL_PASSWORD = Ask 'MAIL_PASSWORD' 'App-specific password (Enter për ta lënë për më vonë)' -Secret
-            $values.MAIL_FROM = "French Tacos <$($values.MAIL_USERNAME)>"
-            if (-not $values.MAIL_PASSWORD) {
-                Write-Host 'Pa këtë, klientët nuk e marrin kodin. Hap INSTALO përsëri për ta shtuar.' -ForegroundColor Red
-                break
-            }
-            try {
-                $smtp = New-Object Net.Mail.SmtpClient($values.MAIL_HOST, [int]$values.MAIL_PORT)
-                $smtp.EnableSsl = $true
-                $smtp.Timeout = 20000
-                $smtp.Credentials = New-Object Net.NetworkCredential($values.MAIL_USERNAME, $values.MAIL_PASSWORD)
-                $smtp.Send($values.MAIL_USERNAME, $values.MAIL_USERNAME, 'French Tacos: prova e emailit', 'Dërgimi i kodeve punon.')
-                Write-Host "Emaili i provës u dërgua te $($values.MAIL_USERNAME)." -ForegroundColor Green
-                break
-            } catch {
-                Write-Host "Serveri i emailit nuk e pranoi: $($_.Exception.GetBaseException().Message)" -ForegroundColor Red
-                if ($env:FT_MAIL_PASSWORD) { Fail 'emaili i provës nuk u dërgua.' }
-                Write-Host 'Provoje përsëri.'
-            }
-        }
+    Read-Mail $values.OWNER_EMAIL
+} else {
+    $saved = [IO.File]::ReadAllLines($config)
+    $missing = ($saved -contains 'MAIL_AUTH=true') -and -not ($saved -match '^MAIL_PASSWORD=.')
+    if ((Ask 'CHANGE_MAIL' 'A do ta vendosësh emailin që dërgon kodet? (po/jo)' $(if ($missing) { 'po' } else { 'jo' })) -eq 'po') {
+        Read-Mail ("$($saved -match '^OWNER_EMAIL=')" -replace '^OWNER_EMAIL=')
     }
 }
 
@@ -140,6 +164,10 @@ Copy-Item "$source\loyalty-api.jar", "$source\FrenchTacos.exe", "$source\FrenchT
 
 if ($keep) {
     $port = [int]((Select-String -Path $config -Pattern '^PORT=(\d+)').Matches[0].Groups[1].Value)
+    if ($values.Count) {
+        $lines = @($saved -notmatch '^MAIL_') + @($values.GetEnumerator() | ForEach-Object { "$($_.Key)=$(Escape $_.Value)" })
+        [IO.File]::WriteAllLines($config, [string[]]$lines, [Text.Encoding]::ASCII)
+    }
 } else {
     $port = 3000
     while (Port-Busy $port) { $port++ }
