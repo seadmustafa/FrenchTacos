@@ -23,8 +23,9 @@ function Front($h) {
     [Win]::SetForegroundWindow($h) | Out-Null
     Start-Sleep -Milliseconds 400
 }
-function Shot($h, $name) {
-    Front $h
+function Shot($h, $name, [switch]$NoFocus) {
+    # ALT hap menytë e Explorer-it dhe të Services, ndaj ato fotografohen siç janë.
+    if (-not $NoFocus) { Front $h }
     Start-Sleep -Milliseconds 700
     $r = New-Object Win+R
     [Win]::DwmGetWindowAttribute($h, 9, [ref]$r, 16) | Out-Null
@@ -48,20 +49,20 @@ function Window($class) {
     }
     throw "dritarja mungon: $class"
 }
-function Folder($path, $name, $w = 900, $t = 460) {
+function Folder($path, $name, $wait = 4) {
     Start-Process explorer.exe $path
     try { $h = Window 'CabinetWClass' } catch { Screen "$name-ekrani"; return }
-    Start-Sleep 3
-    [Win]::MoveWindow($h, 60, 60, $w, $t, $true) | Out-Null
+    Start-Sleep $wait
+    [Win]::MoveWindow($h, 60, 60, 900, 460, $true) | Out-Null
     Start-Sleep 1
-    Shot $h $name
+    Shot $h $name -NoFocus
     (New-Object -ComObject Shell.Application).Windows() | ForEach-Object { $_.Quit() }
     Start-Sleep 1
 }
 
 $dir = "$env:USERPROFILE\Downloads"
 Expand-Archive $Zip $dir -Force
-Folder "$dir\FrenchTacos-Windows" 'i-dosja'
+Folder "$dir\FrenchTacos-Windows" 'i-dosja' 25
 
 Set-Content "$env:TEMP\nis.cmd" "@echo off`r`nmode con cols=96 lines=30`r`ntitle French Tacos`r`ncd /d `"$dir\FrenchTacos-Windows`"`r`ncall INSTALO.cmd" -Encoding ASCII
 Start-Process conhost.exe "cmd /c `"$env:TEMP\nis.cmd`""
@@ -99,6 +100,6 @@ Start-Process mmc.exe 'services.msc'
 $mmc = Window 'MMCMainFrame'
 Start-Sleep 4
 [Win]::MoveWindow($mmc, 60, 60, 1000, 520, $true) | Out-Null
-Front $mmc
-[Windows.Forms.SendKeys]::SendWait('French Tacos'); Start-Sleep 1
-Shot $mmc 'n-sherbimi'
+[Windows.Forms.SendKeys]::SendWait('{TAB}'); Start-Sleep 1
+[Windows.Forms.SendKeys]::SendWait('French T'); Start-Sleep 2
+Shot $mmc 'n-sherbimi' -NoFocus

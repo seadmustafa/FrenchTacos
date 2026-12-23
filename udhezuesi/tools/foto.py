@@ -9,6 +9,7 @@ web = Path(__file__).parent.parent / "web"
 PRERJET = {
     "p-hyrja": (300, 130, 600, 500), "p-produktet": (210, 0, 780, 640), "p-stafi": (210, 0, 780, 640),
     "p-arka": (210, 0, 780, 560), "p-klientet": (200, 0, 1000, 600), "p-fshirja": (200, 0, 760, 400),
+    "i-databaza": (0, 0, 620, 260), "i-pronari": (0, 145, 620, 200), "i-emaili": (0, 230, 830, 220), "i-gati": (0, 230, 720, 220),
 }
 fotot = {}
 for emri, k in kutite.items():
