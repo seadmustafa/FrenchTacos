@@ -34,17 +34,23 @@ function Shot($h, $name) {
     $bmp.Save("$Out\$name.png"); $g.Dispose(); $bmp.Dispose()
     Write-Host "$name $($r.Rt - $r.L)x$($r.B - $r.T)"
 }
-function Window($class, $title) {
+function Screen($name) {
+    $b = [Windows.Forms.Screen]::PrimaryScreen.Bounds
+    $bmp = New-Object Drawing.Bitmap $b.Width, $b.Height
+    [Drawing.Graphics]::FromImage($bmp).CopyFromScreen(0, 0, 0, 0, $bmp.Size)
+    $bmp.Save("$Out\$name.png")
+}
+function Window($class) {
     foreach ($i in 1..40) {
-        $h = [Win]::FindWindow($class, $title)
+        $h = [Win]::FindWindow($class, [NullString]::Value)
         if ($h -ne [IntPtr]::Zero) { return $h }
         Start-Sleep -Milliseconds 500
     }
-    throw "dritarja mungon: $class $title"
+    throw "dritarja mungon: $class"
 }
 function Folder($path, $name, $w = 900, $t = 460) {
     Start-Process explorer.exe $path
-    $h = Window 'CabinetWClass' $null
+    try { $h = Window 'CabinetWClass' } catch { Screen "$name-ekrani"; return }
     Start-Sleep 3
     [Win]::MoveWindow($h, 60, 60, $w, $t, $true) | Out-Null
     Start-Sleep 1
@@ -59,7 +65,7 @@ Folder "$dir\FrenchTacos-Windows" 'i-dosja'
 
 Set-Content "$env:TEMP\nis.cmd" "@echo off`r`nmode con cols=96 lines=30`r`ntitle French Tacos`r`ncd /d `"$dir\FrenchTacos-Windows`"`r`ncall INSTALO.cmd" -Encoding ASCII
 Start-Process conhost.exe "cmd /c `"$env:TEMP\nis.cmd`""
-$console = Window 'ConsoleWindowClass' $null
+$console = Window 'ConsoleWindowClass'
 [Win]::MoveWindow($console, 40, 40, 900, 620, $true) | Out-Null
 function Answer($text, $wait = 1.2) {
     Front $console
@@ -90,7 +96,7 @@ if (-not $ok) { throw 'aplikacioni nuk u nis' }
 
 Folder 'C:\FrenchTacos\logs' 'n-loget'
 Start-Process mmc.exe 'services.msc'
-$mmc = Window 'MMCMainFrame' $null
+$mmc = Window 'MMCMainFrame'
 Start-Sleep 4
 [Win]::MoveWindow($mmc, 60, 60, 1000, 520, $true) | Out-Null
 Front $mmc
