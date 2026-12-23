@@ -67,9 +67,14 @@ Expand-Archive $Zip $dir -Force
 Folder "$dir\FrenchTacos-Windows" 'i-dosja' 25
 
 Set-Content "$env:TEMP\nis.cmd" "@echo off`r`nmode con cols=96 lines=30`r`ntitle French Tacos`r`ncd /d `"$dir\FrenchTacos-Windows`"`r`ncall INSTALO.cmd" -Encoding ASCII
+# Shkronja më të mëdha, që teksti të lexohet te udhëzuesi.
+New-Item HKCU:\Console -Force | Out-Null
+Set-ItemProperty HKCU:\Console FaceName 'Consolas'
+Set-ItemProperty HKCU:\Console FontFamily 0x36 -Type DWord
+Set-ItemProperty HKCU:\Console FontSize 0x00140000 -Type DWord
 Start-Process conhost.exe "cmd /c `"$env:TEMP\nis.cmd`""
 $console = Window 'ConsoleWindowClass'
-[Win]::MoveWindow($console, 40, 40, 900, 620, $true) | Out-Null
+[Win]::MoveWindow($console, 40, 40, 1130, 700, $true) | Out-Null
 function Answer($text, $wait = 1.2) {
     Front $console
     [Windows.Forms.SendKeys]::SendWait("$text{ENTER}")

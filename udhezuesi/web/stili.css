@@ -46,6 +46,9 @@ footer .kryesor { flex: 1; }
 .pamja .telefon { width: min(100cqw, (100cqh - 20px) * var(--r)); }
 .shenja { position: absolute; border-radius: 10px; box-shadow: 0 0 0 3px var(--ink), 0 0 0 5px #fff; }
 .shenja .nr { position: absolute; top: -15px; right: -15px; box-shadow: 0 0 0 2px #fff; }
+/* Te dritarja e zezë korniza do ta mbulonte tekstin, ndaj numri vihet pas rreshtit. */
+.rresht { box-shadow: none; }
+.rresht .nr { top: calc(50% - 13px); right: -36px; width: 26px; height: 26px; background: var(--orange); color: #fff; }
 
 dialog { margin: auto; border: 0; padding: 0; background: none; max-width: none; max-height: none; overflow: visible; }
 dialog::backdrop { background: #2a1710d9; }

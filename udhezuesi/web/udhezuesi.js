@@ -9,7 +9,7 @@ let kapitulli = 0
 let hapi = 0
 
 function foto(h, meShenja = true) {
-  const { w, h: lart, shenjat } = FOTOT[h.foto]
+  const { w, h: lart, shenjat, konsole } = FOTOT[h.foto]
   const kutia = el('span', h.foto[1] === '-' && 'ks'.includes(h.foto[0]) ? 'foto telefon' : 'foto')
   kutia.style.setProperty('--r', w / lart)
   kutia.style.setProperty('--w', `${w * 1.25}px`)
@@ -19,7 +19,7 @@ function foto(h, meShenja = true) {
   kutia.append(img)
   if (meShenja && h.shenjat !== false) {
     shenjat.forEach(([x, y, gj, l], i) => {
-      const s = el('span', 'shenja')
+      const s = el('span', konsole ? 'shenja rresht' : 'shenja')
       Object.assign(s.style, { left: `${x / w * 100}%`, top: `${y / lart * 100}%`, width: `${gj / w * 100}%`, height: `${l / lart * 100}%` })
       s.append(el('span', 'nr', String(i + (h.shenjatNga ?? 1))))
       kutia.append(s)
