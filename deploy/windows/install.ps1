@@ -50,24 +50,28 @@ if (-not $keep) {
     $psql = Get-Item "$env:ProgramFiles\PostgreSQL\*\bin\psql.exe" -ErrorAction SilentlyContinue |
         Sort-Object { [int]($_.Directory.Parent.Name -replace '\D.*') } | Select-Object -Last 1 -ExpandProperty FullName
     if (-not $psql) { Fail "nuk e gjeta PostgreSQL-in te $env:ProgramFiles\PostgreSQL." }
-    while ($true) {
-        $values.DB_PASSWORD = Ask 'DB_PASSWORD' 'Fjalëkalimi i PostgreSQL' -Secret
-        $env:PGPASSWORD = $values.DB_PASSWORD
-        $found = Psql 'postgres' "select datname from pg_database where not datistemplate and datname <> 'postgres' order by 1"
-        if ($found.Ok) { break }
-        Write-Host ($found.Lines -join "`n") -ForegroundColor Red
-        if ($env:FT_DB_PASSWORD) { Fail 'nuk u lidha me PostgreSQL.' }
-        Write-Host 'Provoje përsëri.'
-    }
-    Write-Host "Lidhja punon. Databazat që gjeta: $($found.Lines -join ', ')" -ForegroundColor Green
-    $suggested = if ($found.Lines.Count -eq 1) { $found.Lines[0] } else { 'frenchtacos' }
-    $values.DB_NAME = Ask 'DB_NAME' 'Cilën të përdor? Nëse nuk ekziston, e krijoj' $suggested
-    if ($found.Lines -cnotcontains $values.DB_NAME) {
-        & (Join-Path (Split-Path $psql) 'createdb.exe') -w -h localhost -p $values.DB_PORT -U $values.DB_USER -E UTF8 -T template0 $values.DB_NAME
-        if ($LASTEXITCODE -ne 0) { Fail 'databaza nuk u krijua.' }
-        Write-Host "Databaza $($values.DB_NAME) u krijua." -ForegroundColor Green
-    }
-    $env:PGPASSWORD = $null
+    $env:PGPASSFILE = [IO.Path]::GetTempFileName()
+    try {
+        while ($true) {
+            $values.DB_PASSWORD = Ask 'DB_PASSWORD' 'Fjalëkalimi i PostgreSQL' -Secret
+            # Skedar UTF-8 në vend të PGPASSWORD, që do t'i prishte shkronjat si "ë".
+            $escaped = $values.DB_PASSWORD.Replace('\', '\\').Replace(':', '\:')
+            [IO.File]::WriteAllText($env:PGPASSFILE, "*:*:*:*:$escaped`n")
+            $found = Psql 'postgres' "select datname from pg_database where not datistemplate and datname <> 'postgres' order by 1"
+            if ($found.Ok) { break }
+            Write-Host ($found.Lines -join "`n") -ForegroundColor Red
+            if ($env:FT_DB_PASSWORD) { Fail 'nuk u lidha me PostgreSQL.' }
+            Write-Host 'Provoje përsëri.'
+        }
+        Write-Host "Lidhja punon. Databazat që gjeta: $($found.Lines -join ', ')" -ForegroundColor Green
+        $suggested = if ($found.Lines.Count -eq 1) { $found.Lines[0] } else { 'frenchtacos' }
+        $values.DB_NAME = Ask 'DB_NAME' 'Cilën të përdor? Nëse nuk ekziston, e krijoj' $suggested
+        if ($found.Lines -cnotcontains $values.DB_NAME) {
+            & (Join-Path (Split-Path $psql) 'createdb.exe') -w -h localhost -p $values.DB_PORT -U $values.DB_USER -E UTF8 -T template0 $values.DB_NAME
+            if ($LASTEXITCODE -ne 0) { Fail 'databaza nuk u krijua.' }
+            Write-Host "Databaza $($values.DB_NAME) u krijua." -ForegroundColor Green
+        }
+    } finally { Remove-Item $env:PGPASSFILE -Force }
 
     Write-Host "`n2. Hyrja e pronarit te paneli" -ForegroundColor Yellow
     $values.OWNER_NAME = Ask 'OWNER_NAME' 'Emri' 'Pronari'

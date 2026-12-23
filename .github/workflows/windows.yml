@@ -120,7 +120,7 @@ jobs:
           if (-not (Test-Path C:\FrenchTacos\logs)) { throw 'log-et u fshinë' }
 
       - if: failure()
-        run: Get-ChildItem C:\FrenchTacos\logs\* | ForEach-Object { "== $($_.Name)"; Get-Content $_ -Tail 60 }
+        run: Get-ChildItem C:\FrenchTacos\logs\* -ErrorAction SilentlyContinue | ForEach-Object { "== $($_.Name)"; Get-Content $_ -Tail 60 }
 
       - name: Publikimi i ZIP-it
         env:
