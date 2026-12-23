@@ -5,10 +5,16 @@ if not exist "%~dp0skedaret\install.ps1" (
   pause
   exit /b 1
 )
-net session >nul 2>&1
-if errorlevel 1 (
-  powershell -NoProfile -Command "Start-Process -FilePath $env:ComSpec -ArgumentList '/c', ('\"\"' + $args[0] + '\"\"') -Verb RunAs" "%~f0"
-  exit /b
+if "%~1"=="admin" goto install
+if not defined FT_FORCE_ELEVATE (
+  net session >nul 2>&1
+  if not errorlevel 1 goto install
 )
+set "FT_SELF=%~f0"
+powershell -NoProfile -Command "Start-Process -FilePath $env:FT_SELF -ArgumentList admin -Verb RunAs"
+if errorlevel 1 pause
+exit /b
+
+:install
 powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0skedaret\install.ps1"
 pause

@@ -70,6 +70,17 @@ jobs:
           Invoke-WebRequest https://github.com/axllent/mailpit/releases/latest/download/mailpit-windows-amd64.zip -OutFile "$env:RUNNER_TEMP\m.zip" -UseBasicParsing
           Expand-Archive "$env:RUNNER_TEMP\m.zip" "$env:RUNNER_TEMP\mailpit"
 
+      - name: INSTALO kërkon vetë të drejtat e administratorit
+        run: |
+          $dir = "$env:RUNNER_TEMP\Dosja e re (1)"
+          New-Item -ItemType Directory "$dir\skedaret" | Out-Null
+          Copy-Item deploy\windows\INSTALO.cmd $dir
+          Set-Content "$dir\skedaret\install.ps1" 'Set-Content "$PSScriptRoot\u-hap.txt" ok'
+          $env:FT_FORCE_ELEVATE = '1'
+          & cmd /c "cd /d `"$dir`" && INSTALO.cmd < nul"
+          foreach ($i in 1..15) { if (Test-Path "$dir\skedaret\u-hap.txt") { break }; Start-Sleep 2 }
+          if (-not (Test-Path "$dir\skedaret\u-hap.txt")) { throw 'nuk u rihap si administrator' }
+
       - name: Instalimi nga ZIP-i
         run: |
           Expand-Archive dist-windows\FrenchTacos-Windows.zip "$env:RUNNER_TEMP\zip"
