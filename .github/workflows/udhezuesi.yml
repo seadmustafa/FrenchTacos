@@ -1,5 +1,6 @@
 name: Udhëzuesi
 
+# Fotot e instalimit rikrijohen vetëm me dorë ose kur ndryshon skripti i tyre; .exe ndërtohet dhe provohet në çdo push.
 on:
   push:
     branches: [udhezuesi]
@@ -10,15 +11,20 @@ concurrency:
   cancel-in-progress: true
 
 permissions:
-  contents: read
+  contents: write
+
+env:
+  GH_TOKEN: ${{ github.token }}
+
+defaults:
+  run:
+    shell: powershell
 
 jobs:
   foto:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[foto]')
     runs-on: windows-latest
     timeout-minutes: 15
-    defaults:
-      run:
-        shell: powershell
     steps:
       - uses: actions/checkout@v5
       - name: PostgreSQL me fjalëkalim prove
@@ -30,8 +36,6 @@ jobs:
           & "$env:PGBIN\psql.exe" -h localhost -U postgres -v ON_ERROR_STOP=1 -c "alter user postgres password 'ProveProve2026'"
           if ($LASTEXITCODE) { throw 'psql' }
       - name: Instalimi dhe fotot
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: |
           gh release download windows --pattern FrenchTacos-Windows.zip --dir $env:RUNNER_TEMP
           Set-DisplayResolution -Width 1920 -Height 1080 -Force -ErrorAction Continue
@@ -39,7 +43,35 @@ jobs:
           [IO.File]::WriteAllText("$env:RUNNER_TEMP\foto.ps1", $text, (New-Object Text.UTF8Encoding $true))
           & "$env:RUNNER_TEMP\foto.ps1" -Zip "$env:RUNNER_TEMP\FrenchTacos-Windows.zip" -Out "$pwd\foto"
       - if: always()
-        uses: actions/upload-artifact@v4
+        run: |
+          Compress-Archive foto\* foto-instalimi.zip
+          & cmd /c "gh release view udhezuesi >nul 2>&1 || gh release create udhezuesi --prerelease --target $env:GITHUB_SHA --title Udhezuesi --notes `"Udhezuesi i French Tacos.`""
+          gh release upload udhezuesi foto-instalimi.zip --clobber
+          exit $LASTEXITCODE
+
+  exe:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v6
         with:
-          name: foto
-          path: foto
+          go-version-file: udhezuesi/go.mod
+          cache-dependency-path: udhezuesi/go.sum
+      - run: go build -trimpath -ldflags "-s -w -H windowsgui" -o FrenchTacos-Udhezuesi.exe .
+        working-directory: udhezuesi
+      - name: Hap .exe në Windows
+        run: |
+          Set-DisplayResolution -Width 1920 -Height 1080 -Force -ErrorAction Continue
+          $text = [IO.File]::ReadAllText("$pwd\udhezuesi\tools\provo-exe.ps1", [Text.Encoding]::UTF8)
+          [IO.File]::WriteAllText("$env:RUNNER_TEMP\provo.ps1", $text, (New-Object Text.UTF8Encoding $true))
+          & "$env:RUNNER_TEMP\provo.ps1" -Exe "$pwd\udhezuesi\FrenchTacos-Udhezuesi.exe" -Out "$pwd\prova"
+      - if: always()
+        run: |
+          & cmd /c "gh release view udhezuesi >nul 2>&1 || gh release create udhezuesi --prerelease --target $env:GITHUB_SHA --title Udhezuesi --notes `"Udhezuesi i French Tacos.`""
+          Compress-Archive prova\* prova-exe.zip
+          gh release upload udhezuesi prova-exe.zip --clobber
+          exit $LASTEXITCODE
+      - run: |
+          gh release upload udhezuesi udhezuesi/FrenchTacos-Udhezuesi.exe --clobber
+          exit $LASTEXITCODE

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="sq">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>French Tacos - Udhëzuesi</title>
+<link rel="icon" href="ikona.png">
+<link rel="stylesheet" href="stili.css">
+</head>
+<body>
+<aside>
+  <p class="logo" role="img" aria-label="French Tacos">French<br>Tacos</p>
+  <nav id="kapitujt" aria-label="Kapitujt"></nav>
+  <button id="manuali" class="dytesor">Manuali për printim</button>
+</aside>
+<main id="hapi">
+  <section class="teksti">
+    <p id="numri"></p>
+    <h1 id="titulli" tabindex="-1"></h1>
+    <ol id="veprimet"></ol>
+    <p id="shenim"></p>
+    <button id="hap" class="lidhje"></button>
+    <footer>
+      <button id="para" class="dytesor">Kthehu</button>
+      <button id="pas" class="kryesor"></button>
+    </footer>
+  </section>
+  <section class="pamja"><button id="zmadho" aria-label="Zmadho foton"></button></section>
+</main>
+<main id="gjithe" hidden>
+  <header><h1>Manuali</h1><button id="mbyll" class="dytesor">Kthehu te hapat</button><button id="printo" class="kryesor">Printo</button></header>
+  <div id="lista"></div>
+</main>
+<dialog id="madhe" aria-label="Fotoja e zmadhuar"><button aria-label="Mbyll foton"></button></dialog>
+<script src="hapat.js"></script>
+<script src="fotot.js"></script>
+<script src="udhezuesi.js"></script>
+</body>
+</html>
