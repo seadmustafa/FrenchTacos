@@ -433,6 +433,8 @@ Për përditësim, bëj `git pull` dhe ekzekutoje skriptin përsëri: portat dhe
 
 Me adresë `https://`, faqja dëgjon vetëm te `127.0.0.1`, ndaj proxy-ja TLS e serverit duhet të dërgojë te porta e saj. Shto variablat `MAIL_*` nga [`.env.example`](.env.example) te konfigurimi, sepse pa SMTP klientët nuk e marrin kodin.
 
+Fjalëkalimin e emailit mund ta vendosësh me `sudo ./deploy/set-mail-password.sh`: nuk shfaqet gjatë shkrimit, provohet te serveri i emailit dhe ruhet vetëm nëse pranohet.
+
 Log-et: `journalctl -u french-tacos -f`.
 
 ## Kufijtë e njohur dhe hapat e ardhshëm
