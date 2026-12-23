@@ -55,7 +55,6 @@ jobs:
 
       - name: PostgreSQL dhe Mailpit, jashtë aplikacionit
         run: |
-          $ErrorActionPreference = 'Stop'
           $pg = Get-Service postgresql*
           Set-Service $pg.Name -StartupType Automatic
           Start-Service $pg.Name
@@ -64,6 +63,9 @@ jobs:
           [IO.File]::WriteAllText("$env:RUNNER_TEMP\p.sql", "alter user postgres password '$env:FT_DB_PASSWORD';")
           & "$env:PGBIN\psql.exe" -h localhost -U postgres -v ON_ERROR_STOP=1 -f "$env:RUNNER_TEMP\p.sql"
           if ($LASTEXITCODE) { throw 'psql' }
+          # Provon vetë testin: fjalëkalimi i ri hyn në fuqi, i vjetri jo.
+          & "$env:PGBIN\psql.exe" -w -h localhost -U postgres -c 'select 1' 2>&1 | Out-Null
+          if (-not $LASTEXITCODE) { throw 'fjalëkalimi nuk u ndryshua' }
           Invoke-WebRequest https://github.com/axllent/mailpit/releases/latest/download/mailpit-windows-amd64.zip -OutFile "$env:RUNNER_TEMP\m.zip" -UseBasicParsing
           Expand-Archive "$env:RUNNER_TEMP\m.zip" "$env:RUNNER_TEMP\mailpit"
 

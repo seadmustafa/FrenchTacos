@@ -50,6 +50,8 @@ if (-not $keep) {
     $psql = Get-Item "$env:ProgramFiles\PostgreSQL\*\bin\psql.exe" -ErrorAction SilentlyContinue |
         Sort-Object { [int]($_.Directory.Parent.Name -replace '\D.*') } | Select-Object -Last 1 -ExpandProperty FullName
     if (-not $psql) { Fail "nuk e gjeta PostgreSQL-in te $env:ProgramFiles\PostgreSQL." }
+    # Një PGPASSWORD i vendosur në Windows do të kishte përparësi ndaj asaj që shkruhet këtu.
+    $env:PGPASSWORD = $null
     $env:PGPASSFILE = [IO.Path]::GetTempFileName()
     try {
         while ($true) {
