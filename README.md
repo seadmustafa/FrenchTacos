@@ -35,7 +35,7 @@ Pa aplikacion për të instaluar, pa fjalëkalim për të mbajtur mend.
 ## Përmbajtja
 
 - [Pse ekziston](#pse-ekziston)
-- [Provoje për 5 minuta](#provoje-për-5-minuta)
+- [Instalimi në kompjuter](#instalimi-në-kompjuter)
 - [Çfarë bën](#çfarë-bën)
 - [Rregullat e lojës](#rregullat-e-lojës)
 - [Arkitektura](#arkitektura)
@@ -60,31 +60,70 @@ Ky projekt e zgjidh me tri ekrane të thjeshta, një për çdo person te arka:
 | 🤎 **Stafi** | Të mos e mbajë radhën | Skanon, prek produktin, prek "Shto vulën" |
 | 🖤 **Pronari** | Të dijë nëse karta funksionon | Hap panelin dhe sheh vizitat, kthimet dhe porositë falas |
 
-## Provoje për 5 minuta
+## Instalimi në kompjuter
 
-Të duhet vetëm [Docker](https://docs.docker.com/get-docker/).
+Aplikacioni punon në Docker Desktop, ndërsa të dhënat ruhen në PostgreSQL-in e instaluar në kompjuter, **jashtë Docker-it**. Kështu i sheh në pgAdmin dhe mbeten aty edhe nëse i fshin kontejnerët.
 
-```bash
-git clone https://github.com/seadmustafa/FrenchTacos.git
-cd FrenchTacos
-docker compose up --build
+```mermaid
+flowchart LR
+    B["Shfletuesi<br/>localhost:3000"]
+    subgraph docker["Docker Desktop"]
+        F["frontend"]
+        A["backend"]
+        M["mailpit"]
+    end
+    subgraph pc["Windows"]
+        D[("PostgreSQL<br/>localhost:5432")]
+        G["pgAdmin"]
+    end
+    B --> F --> A
+    A -->|host.docker.internal| D
+    A --> M
+    G --> D
 ```
 
-Ndërtimi i parë shkarkon varësitë dhe zgjat disa minuta. Aplikacioni niset me të dhëna demo: 140 klientë të shpikur dhe rreth 110 ditë vizita.
+Të duhen [Docker Desktop](https://docs.docker.com/get-docker/), Git dhe PostgreSQL me një databazë bosh, p.sh. `frenchtacos`.
 
-| Hap | Adresa | Hyrja |
+### Herën e parë
+
+```bash
+git clone -b frenchtacos https://github.com/seadmustafa/FrenchTacos.git
+cd FrenchTacos
+copy .env.example .env
+notepad .env
+docker compose up --build -d
+```
+
+Te `.env` plotëso `DB_PASSWORD`, `OWNER_EMAIL`, `OWNER_PASSWORD` dhe tre rreshtat `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM`, dhe kontrollo `DB_NAME` e `DB_USER`. Tabelat krijohen vetë në nisjen e parë. Ndërtimi i parë zgjat disa minuta.
+
+### Çdo ditë
+
+Hap Docker Desktop, faqja **Containers**, dhe shtyp ▶ te `french-tacos`. Për ta ndalur, shtyp ⏹. Nëse nuk e ndal vetë, niset bashkë me Docker Desktop.
+
+| Çfarë | Adresa | Hyrja |
 |---|---|---|
 | Karta e klientit | http://localhost:3000 | Krijo një kartë me çfarëdo emaili |
-| Emailet me kod | http://localhost:8025 | Mailpit i kap të gjitha, asgjë nuk del jashtë |
-| Arka | http://localhost:3000/stafi | Kodi i arkës `ARKADEMO`, pastaj Klea me PIN `2222` |
-| Paneli i pronarit | http://localhost:3000/paneli | `besnik@example.com` / `frenchtacos-demo` |
+| Emailet me kod | http://localhost:8025 | Vetëm me `MAIL_HOST=mailpit`; përndryshe kodet shkojnë në emailin e vërtetë |
+| Paneli i pronarit | http://localhost:3000/paneli | `OWNER_EMAIL` dhe `OWNER_PASSWORD` nga `.env` |
+| Arka | http://localhost:3000/stafi | Kodi i arkës që krijon te Paneli |
 | Swagger UI | http://localhost:8080/swagger-ui.html | |
 
-**Rruga më e shkurtër për ta parë të gjithën:** krijo një kartë në një dritare, hyr te arka në një tjetër, kërko kodin `FT-…` dhe shto një vulë. Karta e klientit e shfaq vulën vetë brenda katër sekondave.
+Pas një ndryshimi në kod ose `git pull`: `docker compose up --build -d`. Pas një ndryshimi te `.env`: `docker compose up -d`.
+
+### Nëse nuk lidhet me databazën
+
+Shiko log-un e kontejnerit `backend` në Docker Desktop.
+
+| Mesazhi | Zgjidhja |
+|---|---|
+| `password authentication failed` | Kontrollo `DB_USER` dhe `DB_PASSWORD` te `.env` |
+| `database "…" does not exist` | `DB_NAME` duhet të jetë saktësisht emri që sheh në pgAdmin |
+| `Connection refused` | Nis shërbimin `postgresql` te Windows Services dhe kontrollo `DB_PORT` |
+| `no pg_hba.conf entry` | Shto te `pg_hba.conf` rreshtin `host all all <adresa nga mesazhi>/32 scram-sha-256` dhe rinis shërbimin |
+| `permission denied for schema public` | Në pgAdmin, bëje `DB_USER` pronar (Owner) të databazës |
 
 > [!NOTE]
-> Kodi `ARKADEMO` përdoret një herë. Për të lidhur një shfletues tjetër, merr një kod të ri te Paneli, faqja Stafi.
-> Për të nisur nga e para: `docker compose down -v`.
+> Për ta provuar me 140 klientë të shpikur, përdor një databazë tjetër bosh, `SPRING_PROFILES_ACTIVE=demo` dhe `OWNER_EMAIL` bosh. Hyrjet: `besnik@example.com` / `frenchtacos-demo` te paneli, kodi `ARKADEMO` dhe Klea me PIN `2222` te arka. Mos e përdor kurrë mbi të dhënat e tua të vërteta.
 
 ## Çfarë bën
 
@@ -150,9 +189,9 @@ flowchart LR
     subgraph docker["Docker Compose"]
         N["nginx<br/>React SPA + proxy /api"]
         A["Spring Boot 4<br/>REST API"]
-        D[("PostgreSQL 18")]
         M["SMTP<br/>Mailpit në zhvillim"]
     end
+    D[("PostgreSQL<br/>jashtë Docker-it")]
 
     K & S & P -->|HTTPS| N
     N -->|/api| A
@@ -404,13 +443,13 @@ cp .env.example .env      # plotëso çdo vlerë
 docker compose up --build -d
 ```
 
-1. Lëre `SPRING_PROFILES_ACTIVE` bosh. Të dhënat demo kanë fjalëkalime publike.
+1. Lëre `SPRING_PROFILES_ACTIVE` bosh, dhe vendos `SECURE_COOKIES=true` e `API_DOCS_ENABLED=false`. Të dhënat demo kanë fjalëkalime publike.
 2. Vendos `OWNER_EMAIL` dhe `OWNER_PASSWORD` (të paktën 12 shenja). Pronari krijohet në nisjen e parë.
 3. Vendos një proxy me HTTPS përpara portit 3000. **Pa HTTPS, telefoni nuk e hap kamerën** dhe cookie-t e sigurta nuk punojnë.
 4. Lidh një server SMTP të vërtetë me variablat `MAIL_*`.
 5. Hyr te `/paneli`, shto produktet dhe stafin, pastaj një arkë, dhe shkruaj kodin e saj te `/stafi` në telefonin e lokalit.
 6. Printo një kod QR që hap adresën tënde publike.
-7. Bëj kopje rezervë të databazës rregullisht, p.sh. `docker compose exec db pg_dump -U frenchtacos frenchtacos > kopja.sql`.
+7. Bëj kopje rezervë të databazës rregullisht, p.sh. `pg_dump -U postgres frenchtacos > kopja.sql`, ose Backup në pgAdmin.
 
 ### Pa Docker, direkt në server
 

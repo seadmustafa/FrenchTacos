@@ -1,31 +1,26 @@
+# Databaza NUK është këtu: backend-i lidhet me PostgreSQL-in e instaluar në kompjuter.
+# Vlerat vijnë nga skedari .env (kopjo .env.example).
 name: french-tacos
 
 services:
-  db:
-    image: postgres:18-alpine
-    environment:
-      POSTGRES_DB: frenchtacos
-      POSTGRES_USER: frenchtacos
-      POSTGRES_PASSWORD: ${DB_PASSWORD:-frenchtacos}
-    volumes:
-      - db-data:/var/lib/postgresql
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U frenchtacos"]
-      interval: 5s
-      retries: 12
-
   # Kap emailet lokalisht; hapi te http://localhost:8025
   mailpit:
     image: axllent/mailpit
+    restart: unless-stopped
     ports:
       - "127.0.0.1:${MAILPIT_PORT:-8025}:8025"
 
   backend:
     build: ./backend
+    # Nëse Docker niset para PostgreSQL-it, backend-i riprovon vetë derisa ta gjejë.
+    restart: unless-stopped
     environment:
-      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE-demo}
-      DB_HOST: db
-      DB_PASSWORD: ${DB_PASSWORD:-frenchtacos}
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-}
+      DB_HOST: ${DB_HOST:-host.docker.internal}
+      DB_PORT: ${DB_PORT:-5432}
+      DB_NAME: ${DB_NAME:-frenchtacos}
+      DB_USER: ${DB_USER:-postgres}
+      DB_PASSWORD: ${DB_PASSWORD:?Mungon DB_PASSWORD. Kopjo .env.example si .env dhe plotësoje}
       MAIL_HOST: ${MAIL_HOST:-mailpit}
       MAIL_PORT: ${MAIL_PORT:-1025}
       MAIL_USERNAME: ${MAIL_USERNAME:-}
@@ -41,17 +36,15 @@ services:
       OWNER_PASSWORD: ${OWNER_PASSWORD:-}
     ports:
       - "127.0.0.1:${BACKEND_PORT:-8080}:8080"
-    depends_on:
-      db:
-        condition: service_healthy
+    # Docker Desktop e njeh vetë këtë emër; rreshti duhet vetëm në Linux.
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
 
   frontend:
     build: ./frontend
+    restart: unless-stopped
     ports:
       - "${WEB_PORT:-3000}:80"
     depends_on:
       backend:
         condition: service_healthy
-
-volumes:
-  db-data:
