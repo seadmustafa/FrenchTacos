@@ -94,6 +94,17 @@ class CustomerFlowTest extends IntegrationTest {
     }
 
     @Test
+    void registrationRightAfterALoginWithoutACardIsNotBlocked() throws Exception {
+        post("/api/auth/login", null, "{\"email\":\"arta@example.com\",\"language\":\"SQ\"}").andExpect(status().isOk());
+        String body = registration("Arta", "arta@example.com");
+        String challenge = read(post("/api/auth/register", null, body).andExpect(status().isOk()), "$.challengeId");
+        String code = lastCode();
+        post("/api/auth/register", null, body)
+                .andExpect(status().isTooManyRequests()).andExpect(jsonPath("$.code").value("CODE_COOLDOWN"));
+        assertThat(verifyCode(challenge, code)).isNotNull();
+    }
+
+    @Test
     void existingCustomerSignsInAgainWithoutANewCard() throws Exception {
         registerCustomer("Arta", "arta@example.com");
         clock.advance(Duration.ofMinutes(2));

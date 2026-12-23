@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Smartphone } from 'lucide-react'
 import { useState } from 'react'
-import { Navigate, useNavigate } from 'react-router'
+import { Link, Navigate, useNavigate } from 'react-router'
 import { api } from '../api/client'
 import type { CodeSent } from '../api/types'
 import { ErrorText } from '../components/Feedback'
@@ -81,6 +81,8 @@ function CodeForm({ challenge, onResent }: { challenge: Challenge; onResent: (ne
             {wait > 0 ? t.resendIn(countdown(wait)) : t.resend}
           </button>
         </p>
+        {/* API-ja nuk tregon nëse emaili ka kartë, prandaj rruga tjetër i shfaqet kujtdo që hyn. */}
+        {challenge.from === '/hyr' && <Link className="link" to="/regjistrohu">{t.noCard}</Link>}
         <p className="note"><Smartphone size={22} aria-hidden />{t.remembered}</p>
         <div className="bottom">
           <button className="button primary" disabled={code.length < 6 || verify.isPending}>{t.confirm}</button>

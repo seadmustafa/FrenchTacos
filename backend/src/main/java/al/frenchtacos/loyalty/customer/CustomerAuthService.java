@@ -103,15 +103,16 @@ class CustomerAuthService {
         String email = draft.getEmail();
         List<LoginCode> recent = codes.findByEmailAndCreatedAtAfterOrderByCreatedAtDesc(
                 email, now.minus(Duration.ofHours(1)));
-        if (!recent.isEmpty()) {
-            Duration wait = Duration.between(now, recent.getFirst().getCreatedAt().plus(RESEND_COOLDOWN));
+        // Hyrja dhe regjistrimi presin veçmas: kush provon hyrjen pa kartë duhet të regjistrohet menjëherë.
+        recent.stream().filter(code -> code.isRegistration() == draft.isRegistration()).findFirst().ifPresent(last -> {
+            Duration wait = Duration.between(now, last.getCreatedAt().plus(RESEND_COOLDOWN));
             if (wait.isPositive()) {
                 throw ApiException.tooMany("CODE_COOLDOWN", wait.toSeconds() + 1);
             }
-            if (recent.size() >= MAX_CODES_PER_HOUR) {
-                throw ApiException.tooMany("RATE_LIMITED",
-                        Duration.between(now, recent.getLast().getCreatedAt().plus(Duration.ofHours(1))).toSeconds() + 1);
-            }
+        });
+        if (recent.size() >= MAX_CODES_PER_HOUR) {
+            throw ApiException.tooMany("RATE_LIMITED",
+                    Duration.between(now, recent.getLast().getCreatedAt().plus(Duration.ofHours(1))).toSeconds() + 1);
         }
 
         String rawCode = Tokens.digits(6);
