@@ -71,8 +71,8 @@ dialog .foto { width: min(92vw, 90vh * var(--r)); aspect-ratio: var(--r); }
 .rreshtat .telefon { width: 104px; justify-self: center; }
 .rreshtat .me-kod { grid-template-columns: 1fr; }
 .rreshtat .komandat { gap: 5px; margin-top: 8px; }
-.rreshtat .komanda { grid-template-columns: 20px 1fr; gap: 8px; padding: 6px 8px; border-radius: 8px; box-shadow: 0 0 0 1px #2a171033; }
-.rreshtat .komanda code { font-size: 12px; }
+.rreshtat .komanda { grid-template-columns: 20px 1fr; gap: 8px; min-height: 0; padding: 6px 8px; border-radius: 8px; box-shadow: 0 0 0 1px #2a171033; }
+.rreshtat .komanda code { font-size: 10.5px; }
 .rreshtat h3 { font-size: 17px; margin-bottom: 6px; }
 .rreshtat ol { gap: 5px; }
 .rreshtat li { font-size: 14.5px; grid-template-columns: 20px 1fr; gap: 8px; }
