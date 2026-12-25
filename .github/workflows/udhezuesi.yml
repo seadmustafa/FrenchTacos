@@ -11,7 +11,7 @@ concurrency:
   cancel-in-progress: true
 
 permissions:
-  contents: write
+  contents: read
 
 env:
   GH_TOKEN: ${{ github.token }}
@@ -43,11 +43,10 @@ jobs:
           [IO.File]::WriteAllText("$env:RUNNER_TEMP\foto.ps1", $text, (New-Object Text.UTF8Encoding $true))
           & "$env:RUNNER_TEMP\foto.ps1" -Zip "$env:RUNNER_TEMP\FrenchTacos-Windows.zip" -Out "$pwd\foto"
       - if: always()
-        run: |
-          Compress-Archive foto\* foto-instalimi.zip
-          & cmd /c "gh release view udhezuesi >nul 2>&1 || gh release create udhezuesi --prerelease --target $env:GITHUB_SHA --title Udhezuesi --notes `"Udhezuesi i French Tacos.`""
-          gh release upload udhezuesi foto-instalimi.zip --clobber
-          exit $LASTEXITCODE
+        uses: actions/upload-artifact@v4
+        with:
+          name: foto
+          path: foto
 
   exe:
     runs-on: windows-latest
@@ -66,12 +65,74 @@ jobs:
           $text = [IO.File]::ReadAllText("$pwd\udhezuesi\tools\provo-exe.ps1", [Text.Encoding]::UTF8)
           [IO.File]::WriteAllText("$env:RUNNER_TEMP\provo.ps1", $text, (New-Object Text.UTF8Encoding $true))
           & "$env:RUNNER_TEMP\provo.ps1" -Exe "$pwd\udhezuesi\FrenchTacos-Udhezuesi.exe" -Out "$pwd\prova"
-      - if: always()
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FrenchTacos-Udhezuesi
+          path: |
+            udhezuesi/FrenchTacos-Udhezuesi.exe
+            prova
+
+  # Kapitulli "Telefonat": komandat lexohen nga vetë udhëzuesi dhe ekzekutohen mbi një instalim të vërtetë.
+  telefonat:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    env:
+      FT_DB_PASSWORD: ProveProve2026
+      FT_DB_NAME: frenchtacos
+      FT_DB_USER: postgres
+      FT_DB_PORT: '5432'
+      FT_OWNER_NAME: Pronari
+      FT_OWNER_EMAIL: pronari@example.com
+      FT_OWNER_PASSWORD: ci-only-password
+      FT_MAIL_HOST: localhost
+      FT_MAIL_PORT: '1025'
+      FT_KEEP_CONFIG: po
+      FT_CHANGE_MAIL: jo
+    steps:
+      - uses: actions/checkout@v5
+      - name: Instalimi
         run: |
-          & cmd /c "gh release view udhezuesi >nul 2>&1 || gh release create udhezuesi --prerelease --target $env:GITHUB_SHA --title Udhezuesi --notes `"Udhezuesi i French Tacos.`""
-          Compress-Archive prova\* prova-exe.zip
-          gh release upload udhezuesi prova-exe.zip --clobber
-          exit $LASTEXITCODE
-      - run: |
-          gh release upload udhezuesi udhezuesi/FrenchTacos-Udhezuesi.exe --clobber
-          exit $LASTEXITCODE
+          $pg = (Get-Service postgresql*).Name
+          Set-Service $pg -StartupType Automatic
+          Start-Service $pg
+          $env:PGPASSWORD = 'root'
+          & "$env:PGBIN\psql.exe" -h localhost -U postgres -v ON_ERROR_STOP=1 -c "alter user postgres password 'ProveProve2026'"
+          if ($LASTEXITCODE) { throw 'psql' }
+          gh release download windows --pattern FrenchTacos-Windows.zip --dir $env:RUNNER_TEMP
+          Expand-Archive "$env:RUNNER_TEMP\FrenchTacos-Windows.zip" "$env:RUNNER_TEMP\zip"
+          & cmd /c "`"$env:RUNNER_TEMP\zip\FrenchTacos-Windows\INSTALO.cmd`" < nul"
+      - name: Komandat e udhëzuesit
+        run: |
+          $ErrorActionPreference = 'Stop'
+          node -e "const fs=require('fs');const k=new Function(fs.readFileSync('udhezuesi/web/hapat.js','utf8')+';return KAPITUJT')();fs.writeFileSync('k.json',JSON.stringify(k.find(x=>x.id==='telefonat').hapat.map(h=>h.kodi.map(c=>c[1]))))"
+          $k = [IO.File]::ReadAllText("$pwd\k.json") | ConvertFrom-Json
+          $porta = $k[0][0]
+          Get-Service W3SVC, Apache* -ErrorAction SilentlyContinue | Stop-Service -Force -ErrorAction SilentlyContinue
+          Start-Sleep 2
+          $l = New-Object Net.Sockets.TcpListener ([Net.IPAddress]::Any), 8080
+          $l.Start()
+          "me findstr: $(@(netstat -ano | findstr 'LISTENING' | findstr ':80 ').Count) rreshta; nga udhëzuesi: $(@(Invoke-Expression $porta).Count)"
+          if (Invoke-Expression $porta) { throw 'porta 80 duket e zënë' }
+          $l.Stop()
+
+          $config = 'C:\FrenchTacos\config\application.properties'
+          if (-not $k[1][0].EndsWith($config)) { throw 'rruga e konfigurimit' }
+          $rreshta = @(Get-Content $config | Where-Object { $_ -notmatch '^(PORT|SERVER_ADDRESS|PUBLIC_URL)=' }) + $k[1][1].Split("`n") + $k[4][1]
+          [IO.File]::WriteAllLines($config, [string[]]$rreshta, [Text.Encoding]::ASCII)
+          Invoke-Expression $k[2][0]
+          if ($LASTEXITCODE) { throw 'netsh' }
+          Invoke-Expression $k[2][1]
+          function Gati($url) { foreach ($i in 1..45) { try { if ((Invoke-WebRequest "$url/actuator/health" -UseBasicParsing -TimeoutSec 4).StatusCode -eq 200) { return $true } } catch { }; Start-Sleep 2 }; $false }
+          if (-not (Gati 'http://localhost')) { throw 'nuk punon në portën 80' }
+          if (-not (Invoke-Expression $porta)) { throw 'kontrolli i portës nuk e sheh aplikacionin' }
+          $emri = Invoke-Expression $k[3][0]
+          if (-not (Gati "http://$emri.local")) { throw "http://$emri.local nuk hapet" }
+          "http://$emri.local punon"
+          Rename-Computer -NewName 'frenchtacos' -WhatIf
+      - name: INSTALO rregullon ikonat
+        run: |
+          & cmd /c "`"$env:RUNNER_TEMP\zip\FrenchTacos-Windows\INSTALO.cmd`" < nul"
+          $ikona = Get-Content "$env:PUBLIC\Desktop\French Tacos.url"
+          $ikona
+          if ($ikona -notcontains 'URL=http://localhost:80/') { throw 'ikona' }
+          if (-not (Select-String -Path C:\FrenchTacos\config\application.properties -Pattern '^SERVER_ADDRESS=0.0.0.0$')) { throw 'konfigurimi u ndryshua' }

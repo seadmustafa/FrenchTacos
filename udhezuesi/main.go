@@ -5,13 +5,16 @@ package main
 
 import (
 	"embed"
+	"io"
 	"io/fs"
 	"net"
 	"net/http"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"strings"
 	"syscall"
+	"time"
 	"unsafe"
 
 	"github.com/jchv/go-webview2"
@@ -23,12 +26,31 @@ var web embed.FS
 
 // Vetëm këto mund të hapen nga butonat e udhëzuesit.
 var hapjet = map[string]string{
-	"aplikacioni": "http://localhost:3000/",
-	"paneli":      "http://localhost:3000/paneli",
-	"stafi":       "http://localhost:3000/stafi",
+	"aplikacioni": "/",
+	"paneli":      "/paneli",
+	"stafi":       "/stafi",
 	"zip":         "https://github.com/seadmustafa/FrenchTacos/releases/download/windows/FrenchTacos-Windows.zip",
 	"apple":       "https://account.apple.com/",
 	"loget":       `C:\FrenchTacos\logs`,
+}
+
+// Instalimi nis në portën 3000; pas kapitullit "Telefonat" punon në 80. Nga një PC tjetër përdoret emri në Wi-Fi.
+var adresat = []string{"http://localhost", "http://localhost:3000", "http://frenchtacos.local"}
+
+func adresaQePunon() string {
+	klienti := http.Client{Timeout: 2 * time.Second}
+	for _, a := range adresat {
+		p, err := klienti.Get(a + "/actuator/health")
+		if err != nil {
+			continue
+		}
+		trupi, _ := io.ReadAll(io.LimitReader(p.Body, 1024))
+		p.Body.Close()
+		if p.StatusCode == http.StatusOK && strings.Contains(string(trupi), `"UP"`) {
+			return a
+		}
+	}
+	return ""
 }
 
 func main() {
@@ -53,6 +75,14 @@ func main() {
 				gabim("Dosja " + cfare + " nuk ekziston ende. Instalo së pari aplikacionin.")
 				return
 			}
+		}
+		if strings.HasPrefix(cfare, "/") {
+			a := adresaQePunon()
+			if a == "" {
+				gabim("Aplikacioni nuk u gjet. Shiko te Ndihmë: Faqja nuk hapet.")
+				return
+			}
+			cfare = a + cfare
 		}
 		hap(cfare)
 	})

@@ -1,5 +1,6 @@
-/* Përmbajtja e udhëzuesit. Çdo hap: titull, 1-3 veprime të shkurtra, një foto. Numrat e veprimeve janë shenjat te fotoja. */
-const TELEFONAT = 'Telefonat lidhen vetëm kur aplikacioni ka një adresë HTTPS. Deri atëherë hapet në këtë PC.'
+/* Përmbajtja e udhëzuesit. Çdo hap: titull, 1-3 veprime të shkurtra, një foto. Numrat e veprimeve janë shenjat te fotoja.
+   Në vend të fotos, `kodi` tregon komanda për t'u kopjuar: [numri i veprimit, teksti]. */
+const WIFI = 'Telefoni duhet të jetë në të njëjtin Wi-Fi me PC-në.'
 
 const KAPITUJT = [
   { id: 'instalimi', emri: 'Instalimi', kush: 'Një herë', hapat: [
@@ -22,6 +23,32 @@ const KAPITUJT = [
       shenim: 'Niset vetë sa herë ndizet kompjuteri.',
       butoni: ['Hap aplikacionin', 'aplikacioni'] },
   ] },
+  { id: 'telefonat', emri: 'Telefonat', kush: 'Adresa pa IP dhe port', hapat: [
+    { titulli: 'Kontrollo portën 80',
+      veprimet: ['Kërko PowerShell te Start, klik i djathtë, Run as administrator.', 'Ngjit komandën. Nuk duhet të shfaqet asgjë.'],
+      shenim: 'Nëse shfaqet një rresht, porta është e zënë. Mos vazhdo.',
+      kodi: [[2, 'netstat -ano | Select-String ":80\\s.*LISTENING"']] },
+    { titulli: 'Hiq portën',
+      veprimet: ['Hap konfigurimin nga PowerShell.', 'Ndrysho këta dy rreshta. Nëse një mungon, shtoje.', 'Ruaje me Ctrl + S.'],
+      shenim: 'Asnjë hapësirë në fund të rreshtit, përndryshe aplikacioni nuk niset.',
+      kodi: [[1, 'notepad C:\\FrenchTacos\\config\\application.properties'], [2, 'PORT=80\nSERVER_ADDRESS=0.0.0.0']] },
+    { titulli: 'Lejo telefonat',
+      veprimet: ['Hap portën vetëm për Wi-Fi-në tënde.', 'Rinis aplikacionin dhe prit një minutë.'],
+      shenim: 'Ikonat në desktop kanë ende portën e vjetër. Për t’i rregulluar, hap INSTALO dhe mbaj vlerat me po.',
+      kodi: [[1, 'netsh advfirewall firewall add rule name="French Tacos 80" dir=in action=allow protocol=TCP localport=80 remoteip=localsubnet'], [2, 'Restart-Service FrenchTacos']] },
+    { titulli: 'Provo emrin e PC-së',
+      veprimet: ['Shiko emrin e tanishëm të PC-së.', 'Në telefon hap adresën me atë emër.'],
+      shenim: 'Nëse nuk hapet, mos e ndrysho emrin. Shiko te Ndihmë.',
+      kodi: [[1, 'hostname'], [2, 'http://EMRI-I-PC.local']] },
+    { titulli: 'Vendos emrin frenchtacos',
+      veprimet: ['Ndrysho emrin e PC-së.', 'Te konfigurimi, ndrysho këtë rresht dhe ruaje.', 'Rinis kompjuterin.'],
+      shenim: 'Bëje kur askush nuk po punon në këtë PC.',
+      kodi: [[1, 'Rename-Computer -NewName "frenchtacos"'], [2, 'PUBLIC_URL=http://frenchtacos.local']] },
+    { titulli: 'Hape në telefon',
+      veprimet: ['Klienti hap kartën.', 'Stafi hap arkën.', 'Pronari hap panelin.'],
+      shenim: WIFI + ' Shkruaje adresën me http:// përpara.',
+      kodi: [[1, 'http://frenchtacos.local'], [2, 'http://frenchtacos.local/stafi'], [3, 'http://frenchtacos.local/paneli']] },
+  ] },
   { id: 'pronari', emri: 'Pronari', kush: 'Paneli', hapat: [
     { titulli: 'Hyr te paneli', foto: 'p-hyrja',
       veprimet: ['Shkruaj emailin dhe fjalëkalimin e instalimit.', 'Kliko Hyr.'],
@@ -32,7 +59,7 @@ const KAPITUJT = [
     { titulli: 'Shto punonjësit', foto: 'p-stafi',
       veprimet: ['Te Stafi, kliko Shto punonjës dhe shkruaj emrin.', 'Vendos një PIN me 4 shifra.', 'Kliko Ruaj.'] },
     { titulli: 'Lidh arkën', foto: 'p-arka',
-      veprimet: ['Te Stafi, kliko Shto arkë, pastaj Merr kodin. Ky kod shkruhet në arkë.'],
+      veprimet: ['Te Stafi, kliko Shto arkë, pastaj Merr kodin. Në telefon hap adresën dhe shkruaj kodin.'],
       shenim: 'Kodi vlen 15 minuta dhe shfaqet vetëm një herë.' },
     { titulli: 'Ndiq numrat', foto: 'p-numrat',
       veprimet: ['Zgjidh periudhën: 7, 30 ose 90 ditë.'],
@@ -47,11 +74,12 @@ const KAPITUJT = [
   { id: 'stafi', emri: 'Stafi', kush: 'Arka', hapat: [
     { titulli: 'Lidh pajisjen', foto: 's-lidhja',
       veprimet: ['Shkruaj kodin që dha pronari.', 'Shtyp Lidh telefonin.'],
-      shenim: 'Bëhet vetëm një herë. ' + TELEFONAT, butoni: ['Hap arkën', 'stafi'] },
+      shenim: 'Bëhet vetëm një herë, te http://frenchtacos.local/stafi. ' + WIFI, butoni: ['Hap arkën', 'stafi'] },
     { titulli: 'Hyr me PIN', foto: 's-pin',
       veprimet: ['Zgjidh emrin tënd.', 'Shkruaj PIN-in.', 'Shtyp Hyr.'] },
     { titulli: 'Skano kartën', foto: 's-skanimi',
-      veprimet: ['Mbaje kodin QR brenda kornizës.', 'Pa kamerë? Kërko me kod ose email.'] },
+      veprimet: ['Mbaje kodin QR brenda kornizës.', 'Pa kamerë? Kërko me kod ose email.'],
+      shenim: 'Me http:// telefoni nuk e hap kamerën. Përdor kodin e kartës, p.sh. FT-7K2Q.' },
     { titulli: 'Shto vulën', foto: 's-vula',
       veprimet: ['Zgjidh çfarë porositi klienti.', 'Shtyp Shto vulën.'],
       shenim: 'Një vulë për çdo porosi me pagesë.' },
@@ -64,7 +92,7 @@ const KAPITUJT = [
   { id: 'klienti', emri: 'Klienti', kush: 'Karta', hapat: [
     { titulli: 'Hap kartën', foto: 'k-fillimi',
       veprimet: ['Shtyp Krijo kartën.'],
-      shenim: TELEFONAT, butoni: ['Hap aplikacionin', 'aplikacioni'] },
+      shenim: 'Adresa: http://frenchtacos.local. ' + WIFI, butoni: ['Hap aplikacionin', 'aplikacioni'] },
     { titulli: 'Regjistrohu', foto: 'k-regjistrimi',
       veprimet: ['Shkruaj emrin dhe emailin.', 'Konfirmo moshën dhe kushtet.', 'Shtyp Dërgo kodin.'] },
     { titulli: 'Shkruaj kodin', foto: 'k-kodi',
@@ -81,10 +109,15 @@ const KAPITUJT = [
   { id: 'ndihme', emri: 'Ndihmë', kush: 'Kur ngec', hapat: [
     { titulli: 'Faqja nuk hapet', foto: 'n-sherbimi',
       veprimet: ['Shtyp Windows + R, shkruaj services.msc dhe gjej French Tacos.', 'Kliko Start ose Restart.'],
-      shenim: 'Prit një minutë, pastaj hape përsëri.', butoni: ['Provo faqen', 'aplikacioni'] },
+      shenim: 'Nuk niset pas një ndryshimi? Hiq hapësirat në fund të rreshtave te konfigurimi.', butoni: ['Provo faqen', 'aplikacioni'] },
     { titulli: 'Kodi nuk vjen', foto: 'i-emaili',
       veprimet: ['Shiko së pari te spam-i.', 'Hap INSTALO përsëri. Përgjigju po te vlerat dhe po te emaili.', 'Ngjit një app-specific password të ri.'],
+      shenim: 'Serveri SMTP është smtp.mail.me.com, jo adresa jote e emailit.',
       shenjat: false },
+    { titulli: 'Telefoni nuk e hap',
+      veprimet: ['Kontrollo që telefoni është në të njëjtin Wi-Fi.', 'Në PC gjej numrin te IPv4 Address.', 'Në telefon hap numrin në vend të emrit.'],
+      shenim: 'Disa telefona të vjetër Android nuk i hapin adresat .local.',
+      kodi: [[2, 'ipconfig'], [3, 'http://NUMRI-IPv4']] },
     { titulli: 'Gjej log-et', foto: 'n-loget',
       veprimet: ['Skedari french-tacos është dita e sotme.'],
       shenim: 'Ditët e tjera kanë datën në emër. Ruhen 60 ditë.', butoni: ['Hap log-et', 'loget'] },

@@ -50,6 +50,12 @@ footer .kryesor { flex: 1; }
 .rresht { box-shadow: none; }
 .rresht .nr { top: calc(50% - 9px); right: -26px; width: 18px; height: 18px; font-size: 12px; background: var(--orange); color: #fff; }
 
+.komandat { display: grid; gap: 14px; width: 100%; max-width: 620px; user-select: text; }
+.komanda { display: grid; grid-template-columns: 28px 1fr auto; gap: 12px; align-items: center; min-height: 72px; padding: 14px; border-radius: 16px; background: #fff; box-shadow: 0 8px 22px #2a17101f; }
+.komanda code { font: 14px/1.6 Consolas, 'Cascadia Mono', monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+.kopjo { min-width: 92px; min-height: 40px; padding: 6px 14px; border: 1.5px solid var(--ink); border-radius: 12px; font-size: 14px; font-weight: 700; }
+.kopjo:hover { background: #2a171014; }
+
 dialog { margin: auto; border: 0; padding: 0; background: none; max-width: none; max-height: none; overflow: visible; }
 dialog::backdrop { background: #2a1710d9; }
 dialog button { padding: 0; cursor: zoom-out; }
@@ -63,6 +69,10 @@ dialog .foto { width: min(92vw, 90vh * var(--r)); aspect-ratio: var(--r); }
 .rreshtat article { display: grid; grid-template-columns: 150px 1fr; gap: 18px; align-items: start; break-inside: avoid; }
 .rreshtat .foto { width: 150px; aspect-ratio: var(--r); box-shadow: 0 0 0 1px #2a171044; border-radius: 8px; }
 .rreshtat .telefon { width: 104px; justify-self: center; }
+.rreshtat .me-kod { grid-template-columns: 1fr; }
+.rreshtat .komandat { gap: 5px; margin-top: 8px; }
+.rreshtat .komanda { grid-template-columns: 20px 1fr; gap: 8px; padding: 6px 8px; border-radius: 8px; box-shadow: 0 0 0 1px #2a171033; }
+.rreshtat .komanda code { font-size: 12px; }
 .rreshtat h3 { font-size: 17px; margin-bottom: 6px; }
 .rreshtat ol { gap: 5px; }
 .rreshtat li { font-size: 14.5px; grid-template-columns: 20px 1fr; gap: 8px; }

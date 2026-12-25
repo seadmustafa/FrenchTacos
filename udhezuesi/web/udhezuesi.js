@@ -27,6 +27,24 @@ function foto(h, meShenja = true) {
   }
   return kutia
 }
+function komandat(h, meKopjim = true) {
+  const kutia = el('div', 'komandat')
+  for (const [nr, teksti] of h.kodi) {
+    const rreshti = el('div', 'komanda')
+    rreshti.append(el('span', 'nr', String(nr)), el('code', '', teksti))
+    if (meKopjim && !/EMRI|NUMRI/.test(teksti)) {
+      const b = el('button', 'kopjo', 'Kopjo')
+      b.onclick = async () => {
+        await navigator.clipboard.writeText(teksti)
+        b.textContent = 'U kopjua'
+        setTimeout(() => { b.textContent = 'Kopjo' }, 1500)
+      }
+      rreshti.append(b)
+    }
+    kutia.append(rreshti)
+  }
+  return kutia
+}
 const veprimet = h => h.veprimet.map((v, i) => {
   const li = el('li')
   li.append(el('span', 'nr', String(i + 1)), el('span', '', v))
@@ -45,7 +63,10 @@ function trego(fokus = true) {
   $('shenim').textContent = h.shenim ?? ''
   $('hap').hidden = !h.butoni
   if (h.butoni) $('hap').textContent = h.butoni[0]
-  $('zmadho').replaceChildren(foto(h))
+  document.querySelector('.pamja .komandat')?.remove()
+  $('zmadho').hidden = !!h.kodi
+  if (h.kodi) document.querySelector('.pamja').append(komandat(h))
+  else $('zmadho').replaceChildren(foto(h))
   $('para').disabled = false
   $('para').style.visibility = kapitulli + hapi ? '' : 'hidden'
   const tjetri = KAPITUJT[kapitulli + 1]
@@ -77,7 +98,11 @@ function manuali() {
       teksti.append(el('h3', '', `${i + 1}. ${h.titulli}`), lista)
       if (h.shenim) teksti.append(el('p', 'shenim', h.shenim))
       const rreshti = el('article')
-      rreshti.append(foto(h, false), teksti)
+      if (h.kodi) {
+        rreshti.className = 'me-kod'
+        teksti.append(komandat(h, false))
+        rreshti.append(teksti)
+      } else rreshti.append(foto(h, false), teksti)
       rreshtat.append(rreshti)
     })
     $('lista').append(el('h2', '', k.emri), rreshtat)
